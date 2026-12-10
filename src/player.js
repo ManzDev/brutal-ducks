@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { W, H, PLAYER } from './config.js';
 import { bury, updateCorpse } from './corpse.js';
+import { updateDance } from './dance.js';
 
 const HALF_W = PLAYER.width / 2;
 const HALF_H = PLAYER.height / 2;
@@ -60,6 +61,11 @@ export class Player {
   update(active, input) {
     if (!this.alive) {
       updateCorpse(this);
+      return;
+    }
+
+    if (this.danceTimer > 0) {
+      updateDance(this);
       return;
     }
 

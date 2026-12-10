@@ -2,6 +2,10 @@
 import { COLS, ROWS, CELL, COLORS } from './config.js';
 import { generateHeightmap } from './terrainGenerator.js';
 
+// Matriz de Bayer 4x4 para la transición tramada entre tierra y roca.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const BAND = 8;
+
 export class Terrain {
   constructor(scene) {
     this.scene = scene;
@@ -12,8 +16,10 @@ export class Terrain {
   generate() {
     const heights = generateHeightmap();
     this.grid.fill(0);
+    this.originalTop = new Uint16Array(COLS);
     for (let c = 0; c < COLS; c++) {
       const top = Math.floor(heights[c] / CELL);
+      this.originalTop[c] = top;
       for (let r = top; r < ROWS; r++) this.grid[r * COLS + c] = 1;
     }
     this.draw();
@@ -72,8 +78,7 @@ export class Terrain {
   }
 
   draw() {
-    const g = this.graphics;
-    g.clear();
+    this.graphics.clear();
     const rockRow = Math.floor(ROWS * 0.62);
 
     for (let c = 0; c < COLS; c++) {
@@ -85,26 +90,56 @@ export class Terrain {
         }
         const start = r;
         while (r < ROWS && this.grid[r * COLS + c]) r++;
-
-        const x = c * CELL;
-        const y = start * CELL;
-        const h = (r - start) * CELL;
-
-        g.fillStyle(COLORS.dirt, 1);
-        g.fillRect(x, y, CELL, h);
-
-        const rockStart = Math.max(start, rockRow);
-        if (rockStart < r) {
-          g.fillStyle(COLORS.rock, 1);
-          g.fillRect(x, rockStart * CELL, CELL, (r - rockStart) * CELL);
-        }
-
-        const grassH = Math.min(h, CELL * 3);
-        g.fillStyle(COLORS.grass, 1);
-        g.fillRect(x, y, CELL, grassH);
-        g.fillStyle(COLORS.grassDark, 1);
-        g.fillRect(x, y + grassH - CELL, CELL, CELL);
+        this.drawColumn(c, start, r, rockRow);
       }
+    }
+  }
+
+  drawColumn(c, start, end, rockRow) {
+    const g = this.graphics;
+    const x = c * CELL;
+    const y = start * CELL;
+    const h = (end - start) * CELL;
+
+    g.fillStyle(COLORS.dirt, 1);
+    g.fillRect(x, y, CELL, h);
+
+    const rockSolid = Math.max(start, rockRow + BAND);
+    if (rockSolid < end) {
+      g.fillStyle(COLORS.rock, 1);
+      g.fillRect(x, rockSolid * CELL, CELL, (end - rockSolid) * CELL);
+    }
+
+    const from = Math.max(start, rockRow - BAND);
+    const to = Math.min(end, rockRow + BAND);
+    g.fillStyle(COLORS.rock, 1);
+    for (let row = from; row < to; row++) {
+      const level = (BAYER[(row & 3) * 4 + (c & 3)] + 0.5) / 16;
+      const t = (row - (rockRow - BAND)) / (BAND * 2 - 1);
+      if (t > level) g.fillRect(x, row * CELL, CELL, CELL);
+    }
+
+    if (start === this.originalTop[c]) {
+      const grassH = Math.min(h, CELL * 3);
+      g.fillStyle(COLORS.grass, 1);
+      g.fillRect(x, y, CELL, grassH);
+
+      // Borde tramado: verde oscuro y briznas que se mezclan con la tierra.
+      for (let i = 0; i < 3; i++) {
+        const row = start + 2 + i;
+        if (row >= end) break;
+        const level = (BAYER[(row & 3) * 4 + (c & 3)] + 0.5) / 16;
+        const density = i === 0 ? 0.78 : i === 1 ? 0.38 : 0.16;
+        if (level < density) {
+          g.fillStyle(COLORS.grassDark, 1);
+          g.fillRect(x, row * CELL, CELL, CELL);
+        }
+      }
+    } else {
+      // Terreno excavado: borde quemado, sin hierba nueva.
+      const charH = Math.min(h, CELL * 2);
+      g.fillStyle(COLORS.char, 1);
+      g.fillRect(x, y, CELL, charH);
     }
   }
 }

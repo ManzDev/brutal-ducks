@@ -10,6 +10,7 @@ import { Hud } from '../hud.js';
 import { Sfx, loadSfx } from '../sfx.js';
 import { drawSky } from '../sky.js';
 import { finishGame } from '../gameOver.js';
+import { celebrateKill } from '../dance.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -33,23 +34,9 @@ export class GameScene extends Phaser.Scene {
     this.turns = new TurnManager(this.teams);
     this.aim = new Aim(this, this.terrain);
     this.hud = new Hud(this, this.teams);
-    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R');
+    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K');
 
     this.beginTurn();
-  }
-
-  drawSky() {
-    const g = this.add.graphics().setDepth(0);
-    g.fillGradientStyle(COLORS.skyTop, COLORS.skyTop, COLORS.skyBottom, COLORS.skyBottom, 1);
-    g.fillRect(0, 0, W, H);
-
-    this.add.circle(W - 110, 90, 42, 0xfff2a8, 0.9).setDepth(1);
-    for (let i = 0; i < 4; i++) {
-      const x = 120 + i * 300 + Math.random() * 90;
-      const y = 70 + Math.random() * 120;
-      this.add.ellipse(x, y, 130, 28, 0xffffff, 0.5).setDepth(1);
-      this.add.ellipse(x + 34, y - 10, 96, 24, 0xffffff, 0.5).setDepth(1);
-    }
   }
 
   beginTurn() {
@@ -100,6 +87,8 @@ export class GameScene extends Phaser.Scene {
       jump: Phaser.Input.Keyboard.JustDown(keys.SPACE),
     };
 
+    if (Phaser.Input.Keyboard.JustDown(keys.K)) this.active.takeDamage(100);
+
     this.active.update(true, input);
     this.aim.update(input, dt);
     this.hud.setAim(this.aim.angle, this.aim.power);
@@ -108,13 +97,18 @@ export class GameScene extends Phaser.Scene {
       if (p !== this.active) p.update(false, {});
     });
 
+    if (!this.active.alive) {
+      this.afterAction();
+      return;
+    }
+
     if (Phaser.Input.Keyboard.JustDown(keys.ENTER)) this.fire();
-    if (!this.active.alive) this.afterAction();
   }
 
   fire() {
     this.state = 'firing';
     this.aim.clear();
+    this.attacker = this.active;
     this.sfx.shot();
     const muzzle = this.active.muzzle();
     const velocity = this.aim.velocity(this.active);
@@ -133,7 +127,8 @@ export class GameScene extends Phaser.Scene {
 
   onImpact(x, y) {
     this.projectile = null;
-    explode(this, this.terrain, this.players, x, y);
+    const killed = explode(this, this.terrain, this.players, x, y);
+    if (celebrateKill(this.attacker, killed)) this.sfx.dance();
     this.hud.refreshTeams();
     this.time.delayedCall(900, () => this.afterAction());
   }

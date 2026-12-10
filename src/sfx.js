@@ -6,6 +6,9 @@ const FILES = {
   hit: 'hit.wav',
   death: 'death.wav',
   tomb: 'tomb.wav',
+  dance1: 'dance1.wav',
+  dance2: 'dance2.wav',
+  dance3: 'dance3.wav',
   turn: 'turn.wav',
   win: 'win.wav',
 };
@@ -53,6 +56,11 @@ export class Sfx {
 
   turn() {
     this.play('turn', { volume: this.volume * 0.45 });
+  }
+
+  dance() {
+    const track = 1 + Math.floor(Math.random() * 3);
+    this.play(`dance${track}`, { volume: this.volume * 0.5 });
   }
 
   win() {

@@ -1,7 +1,7 @@
 // Interfaz: equipos, vida, turno, ángulo/potencia y resultado final.
 import { W, H } from './config.js';
-
-const FONT = 'monospace';
+import { textStyle } from './theme.js';
+import { createControls } from './controls.js';
 
 export class Hud {
   constructor(scene, teams) {
@@ -11,39 +11,25 @@ export class Hud {
     this.panels = teams.map((team, index) => {
       const left = index === 0;
       const text = scene.add
-        .text(left ? 16 : W - 16, 12, '', {
-          fontFamily: FONT,
-          fontSize: '15px',
-          color: '#ffffff',
+        .text(left ? 18 : W - 18, 14, '', {
+          ...textStyle(16, '#ffffff'),
           align: left ? 'left' : 'right',
         })
         .setOrigin(left ? 0 : 1, 0)
-        .setDepth(20)
-        .setShadow(2, 2, '#000000', 3);
-      text.setLineSpacing(3);
+        .setDepth(20);
+      text.setLineSpacing(4);
       return text;
     });
 
     this.turnText = scene.add
-      .text(W / 2, 12, '', {
-        fontFamily: FONT,
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-      })
+      .text(W / 2, 12, '', textStyle(21, '#ffffff', '700'))
       .setOrigin(0.5, 0)
-      .setDepth(20)
-      .setShadow(2, 2, '#000000', 3);
+      .setDepth(20);
 
     this.aimText = scene.add
-      .text(W / 2, H - 40, '', {
-        fontFamily: FONT,
-        fontSize: '16px',
-        color: '#ffffff',
-      })
+      .text(W / 2, H - 42, '', textStyle(18, '#ffffff'))
       .setOrigin(0.5, 1)
-      .setDepth(20)
-      .setShadow(2, 2, '#000000', 3);
+      .setDepth(20);
 
     this.powerBg = scene.add
       .rectangle(W / 2 - 90, H - 24, 180, 12, 0x000000, 0.5)
@@ -56,16 +42,7 @@ export class Hud {
       .setOrigin(0, 0.5)
       .setDepth(21);
 
-    this.controls = scene.add
-      .text(16, H - 12, '← → mover   ESPACIO saltar   ↑ ↓ ángulo   W S potencia   ENTER disparar   M sonido', {
-        fontFamily: FONT,
-        fontSize: '13px',
-        color: '#ffffff',
-      })
-      .setOrigin(0, 1)
-      .setDepth(20)
-      .setShadow(2, 2, '#000000', 3);
-
+    createControls(scene);
     this.refreshTeams();
   }
 
@@ -98,21 +75,11 @@ export class Hud {
   showResult(title, color) {
     this.scene.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.45).setDepth(29);
     this.scene.add
-      .text(W / 2, H / 2 - 20, title, {
-        fontFamily: FONT,
-        fontSize: '48px',
-        fontStyle: 'bold',
-        color: colorToHex(color),
-      })
+      .text(W / 2, H / 2 - 20, title, textStyle(54, colorToHex(color), '700'))
       .setOrigin(0.5)
-      .setDepth(30)
-      .setShadow(3, 3, '#000000', 6);
+      .setDepth(30);
     this.scene.add
-      .text(W / 2, H / 2 + 42, 'Pulsa R para jugar otra vez', {
-        fontFamily: FONT,
-        fontSize: '18px',
-        color: '#ffffff',
-      })
+      .text(W / 2, H / 2 + 46, 'Pulsa R para jugar otra vez', textStyle(20, '#ffffff'))
       .setOrigin(0.5)
       .setDepth(30);
   }

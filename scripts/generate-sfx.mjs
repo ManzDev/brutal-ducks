@@ -1,6 +1,7 @@
 // Genera los WAV de efectos con síntesis offline. Uso: node scripts/generate-sfx.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { writeDanceJingles } from './dance-jingles.mjs';
 
 const SR = 44100;
 const OUT = 'public/audio';
@@ -120,6 +121,9 @@ writeWav(
     return clip((thud + noise) * 0.8);
   }),
 );
+
+// Tres melodías cortas de "baile de victoria"; el juego elige una al azar.
+writeDanceJingles(writeWav, render, clip, decay);
 
 writeWav(
   'win.wav',

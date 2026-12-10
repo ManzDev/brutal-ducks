@@ -6,6 +6,8 @@ export function finishGame(scene, winner) {
 
   scene.players.forEach((p) => {
     p.setActive(false);
+    p.danceTimer = 0;
+    p.go.setRotation(0);
     if (p.body.enable) {
       p.body.setVelocity(0, 0);
       p.body.setAllowGravity(false);

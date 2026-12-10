@@ -23,5 +23,28 @@ const config = {
   scene: [GameScene],
 };
 
-const game = new Phaser.Game(config);
-if (import.meta.env.DEV) window.__game = game;
+// Espera a que Fredoka esté lista para que los textos no salgan con la fuente de reserva.
+async function waitFont() {
+  const end = Date.now() + 2500;
+  while (Date.now() < end) {
+    const linked = [...document.styleSheets].some((sheet) =>
+      (sheet.href || '').includes('fonts.googleapis'),
+    );
+    if (linked && document.fonts) {
+      try {
+        await document.fonts.load('600 16px "Fredoka"');
+      } catch {
+        // Sin conexión: se usa la fuente de reserva.
+      }
+      if (document.fonts.check('600 16px "Fredoka"')) return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 80));
+  }
+}
+
+function boot() {
+  const game = new Phaser.Game(config);
+  if (import.meta.env.DEV) window.__game = game;
+}
+
+waitFont().then(boot, boot);

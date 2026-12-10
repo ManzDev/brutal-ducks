@@ -14,6 +14,7 @@ export const COLORS = {
   grassDark: 0x4d9637,
   dirt: 0x8a5a34,
   rock: 0x6a4527,
+  char: 0x3c3c3c,
   red: 0xe4484b,
   blue: 0x3f7cff,
 };
