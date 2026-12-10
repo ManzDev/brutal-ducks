@@ -1,11 +1,11 @@
 // Leyenda de teclas en un panel vertical a la izquierda.
 import { H } from './config.js';
-import { textStyle } from './theme.js';
+import { textStyle, BODY, FONT_BODY } from './theme.js';
 
 const LINES = [
-  ['← →', 'mover'],
+  ['< >', 'mover'],
   ['ESPACIO', 'saltar'],
-  ['↑ ↓', 'ángulo'],
+  ['^ v', 'ángulo'],
   ['W S', 'potencia'],
   ['ENTER', 'disparar'],
   ['K', 'suicidarse'],
@@ -14,8 +14,8 @@ const LINES = [
 ];
 
 const X = 14;
-const WIDTH = 150;
-const LINE_H = 22;
+const WIDTH = 184;
+const LINE_H = 36;
 
 export function createControls(scene) {
   const height = LINES.length * LINE_H + 18;
@@ -29,9 +29,9 @@ export function createControls(scene) {
 
   LINES.forEach(([key, action], i) => {
     const rowY = y + 11 + i * LINE_H;
-    scene.add.text(X + 12, rowY, key, textStyle(15, '#ffe28a', '700')).setDepth(20);
+    scene.add.text(X + 12, rowY, key, textStyle(BODY, '#ffe28a', '400', FONT_BODY)).setDepth(20);
     scene.add
-      .text(X + WIDTH - 12, rowY, action, textStyle(15, '#ffffff', '500'))
+      .text(X + WIDTH - 12, rowY, action, textStyle(BODY, '#ffffff', '400', FONT_BODY))
       .setOrigin(1, 0)
       .setDepth(20);
   });

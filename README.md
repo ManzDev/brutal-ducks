@@ -50,7 +50,9 @@ node scripts/generate-sfx.mjs
 
 ## Fuente
 
-La interfaz usa **Fredoka** desde Google Fonts (cargada en `index.html`). `src/main.js` espera a que la fuente esté lista antes de arrancar Phaser y `src/theme.js` centraliza tamaño, color y contorno negro del texto.
+La interfaz usa **Jersey 10** y **Jersey 15** (Google Fonts, pixel art con acentos en español) desde `index.html`. `src/main.js` espera a que las fuentes estén listas antes de arrancar Phaser y `src/theme.js` centraliza tamaño, familia, color y contorno del texto.
+
+Cada familia solo se rasteriza nítida en múltiplos de su rejilla interna: Jersey 10 en `56/3 ≈ 18,6667 px` y Jersey 15 en `27 px`. El cuerpo del HUD usa Jersey 15 a 27 px; el turno usa Jersey 10 a `GRID * 2` (37,3333 px) y el título de victoria Jersey 10 a `GRID * 3` (56 px). El texto lleva un contorno negro tipo Monkey Island: Phaser dibuja el trazo y después el relleno, así que solo se ve la mitad exterior del trazo. El contorno mide 2 px en el cuerpo, 3 px en el turno y 4 px en el título.
 
 ## Estructura
 
@@ -66,12 +68,13 @@ src/
   turnManager.js      Orden de turnos
   player.js           Movimiento, vida y colisiones del pato
   corpse.js           Física de la tumba al morir
-  rip.js              Texto RIP pixel art de la tumba
+  cross.js            Cruz pixel art de la lápida
   dance.js            Baile de victoria y celebración de bajas
   aim.js              Ángulo, potencia y previsualización
   projectile.js       Proyectil balístico
   explosion.js        Daño y destrucción por explosión
   blastFx.js          Efecto visual de la explosión
+  debris.js           Escombros de hierba y tierra al impactar
   sky.js              Cielo
   pixelCloud.js       Sol y nubes pixel art con dithering
   sfx.js              Carga y reproducción de sonidos

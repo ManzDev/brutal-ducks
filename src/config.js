@@ -20,7 +20,7 @@ export const COLORS = {
 };
 
 export const PLAYER = {
-  width: 18,
+  width: 20,
   height: 24,
   speed: 110,
   jump: 340,

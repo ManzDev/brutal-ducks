@@ -54,17 +54,31 @@ export class Terrain {
     const r0 = Math.max(0, Math.floor((cy - radius) / CELL));
     const r1 = Math.min(ROWS - 1, Math.floor((cy + radius) / CELL));
     const rr = radius * radius;
+    const columns = [];
+    const tops = [];
 
     for (let c = c0; c <= c1; c++) {
+      let before = -1;
+      while (before < ROWS - 1 && !this.grid[(before + 1) * COLS + c]) before++;
+
+      let touched = false;
       for (let r = r0; r <= r1; r++) {
         const dx = (c + 0.5) * CELL - cx;
         const dy = (r + 0.5) * CELL - cy;
-        if (dx * dx + dy * dy <= rr) this.grid[r * COLS + c] = 0;
+        if (dx * dx + dy * dy <= rr && this.grid[r * COLS + c]) {
+          this.grid[r * COLS + c] = 0;
+          touched = true;
+        }
+      }
+      if (touched) {
+        columns.push(c);
+        tops.push(before + 1);
       }
     }
 
     this.normalize(c0, c1);
     this.draw();
+    return { columns, tops };
   }
 
   // Mantiene el terreno como un heightmap: todo lo que cuelga bajo una oquedad se derrumba.

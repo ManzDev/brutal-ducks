@@ -1,9 +1,11 @@
 // Explosión: destruye terreno, aplica daño por cercanía y lanza el efecto visual.
 import { WEAPON } from './config.js';
 import { blastFx } from './blastFx.js';
+import { debrisFx } from './debris.js';
 
 export function explode(scene, terrain, players, x, y, radius = WEAPON.radius, maxDamage = WEAPON.maxDamage) {
-  terrain.destroyCircle(x, y, radius);
+  const { columns, tops } = terrain.destroyCircle(x, y, radius);
+  if (columns.length) debrisFx(scene, terrain, x, columns, tops);
 
   let damaged = false;
   const killed = [];

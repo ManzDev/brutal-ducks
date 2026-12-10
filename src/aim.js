@@ -55,7 +55,7 @@ export class Aim {
       if (x < 0 || x > W || y > H || this.terrain.solidAt(x, y)) break;
       if (i % 4 === 0) {
         g.fillStyle(0xffffff, Math.max(0.08, 0.75 - i * 0.006));
-        g.fillCircle(x, y, 2);
+        g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4);
       }
     }
 

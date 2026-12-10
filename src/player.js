@@ -27,14 +27,7 @@ export class Player {
     this.body = this.go.body;
     this.body.setMaxVelocity(PLAYER.speed + 40, PLAYER.maxFall);
 
-    this.barBg = scene.add
-      .rectangle(0, 0, 26, 5, 0x000000, 0.55)
-      .setOrigin(0, 0.5)
-      .setDepth(7);
-    this.bar = scene.add
-      .rectangle(0, 0, 24, 3, 0x66dd66)
-      .setOrigin(0, 0.5)
-      .setDepth(8);
+    this.bar = scene.add.graphics().setDepth(7);
 
     this.updateBar();
   }
@@ -55,7 +48,7 @@ export class Player {
   }
 
   setActive(active) {
-    if (this.alive) this.go.setStrokeStyle(active ? 2 : 1, 0xffffff, active ? 1 : 0);
+    if (this.alive) this.go.setStrokeStyle(4, active ? 0xffffff : 0x1f1f1f, active ? 1 : 0.8);
   }
 
   update(active, input) {
@@ -140,12 +133,18 @@ export class Player {
   }
 
   updateBar() {
-    const width = Math.max(0, Math.round(24 * (this.health / 100)));
-    const x = this.go.x - 13;
-    const y = this.go.y - HALF_H - 9;
+    const g = this.bar;
+    const x = this.go.x - 12;
+    const y = this.go.y - HALF_H - 12;
+    const cells = Math.ceil(6 * (this.health / 100));
     const color = this.health > 60 ? 0x5fd35f : this.health > 30 ? 0xf0c020 : 0xe0483e;
 
-    this.bar.setPosition(x + 1, y).setDisplaySize(width, 3).setFillStyle(color);
-    this.barBg.setPosition(x, y);
+    g.clear();
+    g.fillStyle(0x000000, 0.6);
+    g.fillRect(x, y, 24, 8);
+    if (cells > 0) {
+      g.fillStyle(color, 1);
+      g.fillRect(x, y, cells * 4, 8);
+    }
   }
 }

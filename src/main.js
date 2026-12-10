@@ -23,7 +23,7 @@ const config = {
   scene: [GameScene],
 };
 
-// Espera a que Fredoka esté lista para que los textos no salgan con la fuente de reserva.
+// Espera a que las Jersey estén listas para que los textos no salgan con la fuente de reserva.
 async function waitFont() {
   const end = Date.now() + 2500;
   while (Date.now() < end) {
@@ -31,12 +31,13 @@ async function waitFont() {
       (sheet.href || '').includes('fonts.googleapis'),
     );
     if (linked && document.fonts) {
+      const faces = ['400 16px "Jersey 10"', '400 16px "Jersey 15"'];
       try {
-        await document.fonts.load('600 16px "Fredoka"');
+        await Promise.all(faces.map((face) => document.fonts.load(face)));
       } catch {
         // Sin conexión: se usa la fuente de reserva.
       }
-      if (document.fonts.check('600 16px "Fredoka"')) return;
+      if (faces.every((face) => document.fonts.check(face))) return;
     }
     await new Promise((resolve) => setTimeout(resolve, 80));
   }
