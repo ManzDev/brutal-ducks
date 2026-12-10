@@ -1,0 +1,134 @@
+// Genera los WAV de efectos con síntesis offline. Uso: node scripts/generate-sfx.mjs
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SR = 44100;
+const OUT = 'public/audio';
+const TAU = Math.PI * 2;
+
+let seed = 1234567;
+const random = () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+};
+
+function render(duration, fn) {
+  const data = new Float32Array(Math.round(duration * SR));
+  for (let i = 0; i < data.length; i++) data[i] = fn(i / SR, i);
+  return data;
+}
+
+function writeWav(name, data) {
+  let peak = 0;
+  for (const sample of data) peak = Math.max(peak, Math.abs(sample));
+  const gain = peak > 0 ? Math.min(1, 0.85 / peak) : 0;
+
+  const buffer = Buffer.alloc(44 + data.length * 2);
+  buffer.write('RIFF', 0);
+  buffer.writeUInt32LE(36 + data.length * 2, 4);
+  buffer.write('WAVE', 8);
+  buffer.write('fmt ', 12);
+  buffer.writeUInt32LE(16, 16);
+  buffer.writeUInt16LE(1, 20);
+  buffer.writeUInt16LE(1, 22);
+  buffer.writeUInt32LE(SR, 24);
+  buffer.writeUInt32LE(SR * 2, 28);
+  buffer.writeUInt16LE(2, 32);
+  buffer.writeUInt16LE(16, 34);
+  buffer.write('data', 36);
+  buffer.writeUInt32LE(data.length * 2, 40);
+
+  for (let i = 0; i < data.length; i++) {
+    const value = Math.max(-1, Math.min(1, data[i] * gain));
+    buffer.writeInt16LE(Math.round(value * 32767), 44 + i * 2);
+  }
+
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, name), buffer);
+  console.log(`${name}  ${(buffer.length / 1024).toFixed(1)} KB`);
+}
+
+const decay = (t, speed) => Math.exp(-t * speed);
+const clip = (value) => Math.tanh(value * 1.4) / Math.tanh(1.4);
+
+writeWav(
+  'shot.wav',
+  render(0.3, (t) => {
+    const frequency = 45 + 190 * decay(t, 10);
+    const body = Math.sin(TAU * frequency * t) * decay(t, 9);
+    const crack = (random() * 2 - 1) * decay(t, 28) * 0.45;
+    return clip((body * 0.9 + crack) * 0.8);
+  }),
+);
+
+writeWav(
+  'explosion.wav',
+  render(0.85, (t) => {
+    let filtered = 0;
+    const cutoff = 0.02 + 0.35 * decay(t, 4);
+    filtered += ((random() * 2 - 1) - filtered) * cutoff;
+    const rumble = Math.sin(TAU * (34 + 30 * decay(t, 3)) * t) * decay(t, 4.5);
+    const tail = Math.sin(TAU * 70 * t) * decay(t, 3) * 0.2;
+    return clip((filtered * 1.8 + rumble * 0.8 + tail) * decay(t, 2.2));
+  }),
+);
+
+writeWav(
+  'jump.wav',
+  render(0.13, (t) => {
+    const frequency = 380 + 420 * Math.min(1, t / 0.09);
+    const tone = Math.sin(TAU * frequency * t) * decay(t, 24);
+    return clip(tone * 0.55);
+  }),
+);
+
+writeWav(
+  'hit.wav',
+  render(0.18, (t) => {
+    const thud = Math.sin(TAU * 120 * t) * decay(t, 18);
+    const noise = (random() * 2 - 1) * decay(t, 40) * 0.5;
+    return clip((thud * 0.8 + noise) * 0.9);
+  }),
+);
+
+writeWav(
+  'death.wav',
+  render(0.55, (t) => {
+    const frequency = 70 + 280 * decay(t, 5);
+    const vibrato = Math.sin(TAU * 14 * t) * 6;
+    const phase = TAU * frequency * t + vibrato;
+    const tone = Math.sign(Math.sin(phase + vibrato)) * 0.45 + Math.sin(phase) * 0.55;
+    return clip(tone * decay(t, 4.2) * 0.7);
+  }),
+);
+
+writeWav(
+  'turn.wav',
+  render(0.16, (t) => {
+    const notes = t < 0.07 ? 659 : 880;
+    const local = t < 0.07 ? t : t - 0.07;
+    return clip(Math.sin(TAU * notes * t) * decay(local, 22) * 0.35);
+  }),
+);
+
+writeWav(
+  'tomb.wav',
+  render(0.18, (t) => {
+    const frequency = 55 + 150 * decay(t, 9);
+    const thud = Math.sin(TAU * frequency * t) * decay(t, 18);
+    const noise = (random() * 2 - 1) * decay(t, 45) * 0.25;
+    return clip((thud + noise) * 0.8);
+  }),
+);
+
+writeWav(
+  'win.wav',
+  render(0.8, (t) => {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const start = Math.floor(t / 0.16) * 0.16;
+    const index = Math.min(3, Math.floor(t / 0.16));
+    const local = t - start;
+    const tone = Math.sin(TAU * notes[index] * t) + Math.sin(TAU * notes[index] * 2 * t) * 0.25;
+    return clip(tone * decay(local, 9) * 0.35);
+  }),
+);

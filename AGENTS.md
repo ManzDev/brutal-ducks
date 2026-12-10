@@ -1,0 +1,5 @@
+- El estilo de Javascript será priorizar ESM.
+- Usa pequeños ficheros no más grandes de 100-150 lineas.
+- Si tienes que utilizar `npm`, utiliza `pnpm`.
+- No hagas builds ni levantes servidores, lo hago yo.
+- Si tienes que hacer capturas con chrome headless, pide permiso primero.
