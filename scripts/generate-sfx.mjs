@@ -62,6 +62,21 @@ writeWav(
   }),
 );
 
+// Silbido descendente de 2 s tipo dibujo animado al caer por un precipicio.
+const AWAY_TIME = 2;
+const AWAY_K = Math.log(1300 / 170) / AWAY_TIME;
+let awayWind = 0;
+writeWav(
+  'away.wav',
+  render(AWAY_TIME, (t) => {
+    awayWind += ((random() * 2 - 1) - awayWind) * 0.06;
+    const glide = (TAU * 1300 * (1 - Math.exp(-AWAY_K * t))) / AWAY_K;
+    const tone = Math.sin(glide) * 0.62 + Math.sin(glide * 2) * 0.14;
+    const env = Math.min(1, t / 0.04) * Math.min(1, (AWAY_TIME - t) / 0.3);
+    return clip((tone + awayWind * 0.1) * env * 0.55);
+  }),
+);
+
 writeWav(
   'explosion.wav',
   render(0.85, (t) => {

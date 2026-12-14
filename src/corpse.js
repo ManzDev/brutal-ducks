@@ -1,5 +1,5 @@
-// Tumba pixel art: el jugador muerto pierde el control y rebota contra el terreno.
-import { W, H, PLAYER } from './config.js';
+// Tumba pixel art: el jugador muerto deja una lápida que cae en su misma columna.
+import { H, PLAYER } from './config.js';
 import { drawCross } from './cross.js';
 
 const C = 4;
@@ -7,13 +7,15 @@ const TOMB_W = 7 * C;
 const TOMB_H = 9 * C;
 const HALF_W = TOMB_W / 2;
 const HALF_H = TOMB_H / 2;
+export const TOMB_HALF_H = HALF_H;
 const MIN_BOUNCE = 80;
 const RESTITUTION = 0.5;
-const FRICTION = 0.6;
 const MAX_BOUNCES = 4;
+
 export function bury(player) {
   player.go.setVisible(false);
-  player.body.setVelocity((Math.random() - 0.5) * 90, -(210 + Math.random() * 80));
+  player.sprite?.setVisible(false);
+  player.body.setVelocity(0, 0);
   player.bounces = 0;
   player.hidden = false;
   player.danceTimer = 0;
@@ -28,19 +30,12 @@ export function updateCorpse(player) {
   const { go, body, terrain, scene } = player;
   if (player.hidden) return;
 
-  player.tomb?.setPosition(go.x - HALF_W, go.y - HALF_H);
-
-  const minX = HALF_W + 2;
-  const maxX = W - HALF_W - 2;
-  if (go.x < minX || go.x > maxX) {
-    go.x = Math.max(minX, Math.min(maxX, go.x));
-    body.updateFromGameObject();
-  }
-
   if (go.y - PLAYER.height / 2 > H) {
     hide(player);
     return;
   }
+
+  player.tomb?.setPosition(go.x - HALF_W, go.y - HALF_H);
 
   const surface = terrain.surfaceY(go.x);
   if (surface === null) return;
@@ -50,10 +45,9 @@ export function updateCorpse(player) {
   go.y = surface - HALF_H;
   body.updateFromGameObject();
   player.tomb?.setPosition(go.x - HALF_W, go.y - HALF_H);
-
   if (impact > MIN_BOUNCE && player.bounces < MAX_BOUNCES) {
     player.bounces++;
-    body.setVelocity(body.velocity.x * FRICTION, -impact * RESTITUTION);
+    body.setVelocity(0, -impact * RESTITUTION);
     scene.sfx?.tombstone();
   } else {
     body.setVelocity(0, 0);
@@ -62,7 +56,8 @@ export function updateCorpse(player) {
 
 // Lápida pequeña de 7x9 celdas de 4 px con borde oscuro y cruz del mismo grosor.
 function createTomb(scene) {
-  const g = scene.add.graphics().setDepth(5);
+  // Profundidad 4: detrás de los patos (5) y delante del terreno (2).
+  const g = scene.add.graphics().setDepth(4);
 
   g.fillStyle(0x4d4d4d, 1);
   g.fillRect(2 * C, 0, 3 * C, C);

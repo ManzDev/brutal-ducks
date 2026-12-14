@@ -2,10 +2,21 @@
 import { WEAPON } from './config.js';
 import { blastFx } from './blastFx.js';
 import { debrisFx } from './debris.js';
+import { reviveZombie, REVIVE_CHANCE } from './zombie.js';
 
 export function explode(scene, terrain, players, x, y, radius = WEAPON.radius, maxDamage = WEAPON.maxDamage) {
   const { columns, tops } = terrain.destroyCircle(x, y, radius);
   if (columns.length) debrisFx(scene, terrain, x, columns, tops);
+
+  // Solo las tumbas que ya existían antes de este impacto pueden revivir.
+  const tombs = players.filter(
+    (p) =>
+      !p.alive &&
+      !p.noRevive &&
+      !p.hidden &&
+      p.tomb &&
+      Math.hypot(p.x - x, p.y - y) <= radius,
+  );
 
   let damaged = false;
   const killed = [];
@@ -18,6 +29,10 @@ export function explode(scene, terrain, players, x, y, radius = WEAPON.radius, m
     player.takeDamage(damage);
     if (wasAlive && !player.alive) killed.push(player);
     damaged = true;
+  }
+
+  for (const player of tombs) {
+    if (Math.random() < REVIVE_CHANCE) reviveZombie(player);
   }
 
   blastFx(scene, x, y, radius);

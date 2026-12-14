@@ -72,7 +72,8 @@ export class Hud {
       const health = [];
 
       for (const player of team.players) {
-        names.push(player.alive ? player.name : `${player.name} X`);
+        if (!player.alive) names.push(`${player.name} X`);
+        else names.push(player.zombie ? `${player.name} Z` : player.name);
         health.push(`${player.health}%`);
       }
 

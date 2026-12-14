@@ -1,7 +1,7 @@
 # Ducks
 
 Juego de artillería por turnos inspirado en Worms, hecho con **Phaser 4** y JavaScript (ESM).
-Los personajes son patitos representados como cuadrados de colores.
+Los personajes son patitos pixel art con bandana de equipo y pueden volver como zombis.
 
 Especificación completa del juego: [`docs/GAME.md`](docs/GAME.md).
 
@@ -36,13 +36,14 @@ Abre la URL que muestre Vite.
 - Cada pato empieza con 100% de vida.
 - La explosión quita vida según la distancia al impacto y destruye terreno de forma permanente.
 - Un pato que cae fuera de la zona visible muere.
+- Una explosión cerca de una tumba tiene un 50% de probabilidad de revivir al pato como zombie por un único turno; al consumirlo explota en píxeles rojos.
 - Gana el equipo que deje al otro sin patos vivos.
 
 ## Sonido
 
 Los efectos usan el sistema de audio de Phaser: `preload()` carga los WAV con `this.load.audio()` y se reproducen con `this.sound.play()` (`WebAudioSoundManager`). No hay WebAudio directo.
 
-Sonidos: disparo, impacto, explosión, salto, daño, muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
+Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
 
 Cuando un pato elimina a un rival, se marca un baile de 1,2 a 1,8 segundos con una de las tres melodías de baile elegida al azar (`dance1.wav`, `dance2.wav`, `dance3.wav`).
 
@@ -69,8 +70,12 @@ src/
   terrainGenerator.js Perfil del terreno
   terrain.js          Rejilla destructible y render del terreno
   teams.js            Creación de equipos y colocación de patos
+  duckSprite.js       Sprite pixel art del pato
+  zombieSprite.js     Sprite pixel art del pato zombie
   turnManager.js      Orden de turnos
   player.js           Movimiento, vida y colisiones del pato
+  bloodFx.js          Gotas rojas al recibir daño y explosión roja del zombie
+  zombie.js           Revivir y explosionar zombies
   corpse.js           Física de la tumba al morir
   cross.js            Cruz pixel art de la lápida
   dance.js            Baile de victoria y celebración de bajas

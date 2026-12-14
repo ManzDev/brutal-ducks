@@ -11,6 +11,7 @@ import { Sfx, loadSfx } from '../sfx.js';
 import { drawSky } from '../sky.js';
 import { finishGame } from '../gameOver.js';
 import { celebrateKill } from '../dance.js';
+import { explodeZombie } from '../zombie.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -132,18 +133,25 @@ export class GameScene extends Phaser.Scene {
       velocity.x,
       velocity.y,
       (x, y) => this.onImpact(x, y),
+      () => this.onMiss(),
     );
+  }
+
+  onMiss() {
+    this.projectile = null;
+    this.time.delayedCall(900, () => this.afterAction());
   }
 
   onImpact(x, y) {
     this.projectile = null;
     const killed = explode(this, this.terrain, this.players, x, y);
-    if (celebrateKill(this.attacker, killed)) this.sfx.dance();
+    if (!this.attacker?.zombie && celebrateKill(this.attacker, killed)) this.sfx.dance();
     this.hud.refreshTeams();
     this.time.delayedCall(900, () => this.afterAction());
   }
 
   afterAction() {
+    if (this.active?.zombie) explodeZombie(this.active);
     this.hud.refreshTeams();
     const survivors = this.teams.filter((team) => team.players.some((p) => p.alive));
 

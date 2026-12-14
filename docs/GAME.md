@@ -2,7 +2,7 @@
 
 ## Visión general
 
-Juego de artillería por turnos inspirado en Worms, hecho con **Phaser 4** y JavaScript (ESM) con física Arcade. Los personajes son patos representados como rectángulos de color de 20x24 px.
+Juego de artillería por turnos inspirado en Worms, hecho con **Phaser 4** y JavaScript (ESM) con física Arcade. Los personajes son patos pixel art blancos de 24x24 px (6x6 celdas de 4 px) con bandana roja o azul, pico plano naranja hacia delante y patas naranjas.
 
 Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de **4 px** (rejilla de 320x180).
 
@@ -21,6 +21,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
   - **Tierra** y **roca**, con transición tramada a partir del 62% de la altura.
   - **Terreno excavado**: borde gris quemado (`0x3c3c3c`) de dos celdas, sin hierba nueva.
 - Los impactos sobre el terreno generan **escombros**: un bloque por columna afectada, lanzado desde el borde que tenía el suelo. Celdas de 4 px (algunos bloques de 2x2 celdas), gravedad real, vida de 0,65 a 1,05 s y desaparición por dithering ordenado Bayer. Colores según la capa: hierba, verde oscuro, tierra, roca o borde quemado.
+- Las gotas de sangre que caen sobre el terreno dejan manchas rojas permanentes de 4 px en la celda superior de esa columna; si el terreno de esa columna se destruye, la mancha desaparece.
 
 ## Equipos y jugadores
 
@@ -28,8 +29,10 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Nombres: Pato Brasa / Pato Fuego / Pato Chili y Pato Glacial / Pato Escarcha / Pato Trueno.
 - Reparto horizontal: 8%, 21% y 34% del ancho para el rojo; 66%, 79% y 92% para el azul.
 - Cada pato empieza con **100% de vida**.
+- Animación idle cuando el pato está quieto y apoyado: el cuerpo baja 4 px ocultando las patas y parpadea. Al aterrizar tras un salto o caída muestra ese mismo frame agachado durante 160 ms.
 - Barra de vida sobre el pato: 24x8 px con celdas de 4 px (6 celdas), colores verde > 60%, amarillo > 30%, rojo por debajo.
-- El pato activo lleva contorno blanco de 4 px; el resto, contorno oscuro.
+- Daño visible en el sprite: cada 20% de vida perdida aparece una mancha roja de 4 px en el cuerpo (hasta 5). Al recibir daño saltan gotas rojas de 4 px con gravedad que caen y quedan esparcidas como manchas permanentes en la celda superior del terreno; si el daño mata al pato saltan más gotas (hasta 22).
+- Todos los patos llevan contorno oscuro de 4 px; el pato activo añade un contorno blanco de 4 px por fuera.
 - Los patos vivos colisionan entre sí: se bloquean al caminar de lado y uno puede saltar y quedarse de pie encima de otro. Si el de abajo se mueve o muere, el de arriba pierde el apoyo y cae.
 
 ## Turnos
@@ -40,7 +43,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Acciones durante el turno
 
-- **Mover**: izquierda y derecha a 110 px/s, sin atravesar paredes de más de 14 px de alto. El pato queda confinado entre los bordes visibles.
+- **Mover**: izquierda y derecha a 110 px/s, sin atravesar paredes de más de 14 px de alto, tampoco en pleno salto o caída. El pato queda confinado entre los bordes visibles.
 - **Saltar**: espacio, impulso vertical de 340 px/s; solo si está apoyado.
 - **Apuntar**: ángulo de -90° a +90° a 70°/s; potencia de 0% a 100% a 55%/s. Valores iniciales: 45° y 55%.
 - **Previsualización**: trayectoria simulada con puntos de 4 px y caña de 4 px en la boca del bazooka.
@@ -51,16 +54,25 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 ## Proyectil e impacto
 
 - El proyectil es una bomba pixel art de 4x4 celdas (16x16 px) con borde oscuro, brillo y rastro de bloques de 4 px.
-- Simulación en subpasos de 240 Hz para no atravesar el terreno. Impacta con terreno, jugadores (salvo el dueño) o al salir de la pantalla; se autodestruye a los 10 s.
+- Simulación en subpasos de 240 Hz para no atravesar el terreno. Impacta con terreno o jugadores (salvo el dueño); se autodestruye a los 10 s.
+- Si sale por izquierda, derecha o abajo, desaparece sin explotar y el turno termina tras 900 ms; suena un silbido descendente de 2 s tipo caída de dibujo animado (`away.wav`). Si sale por arriba no suena nada: sigue la trayectoria y puede volver a entrar.
 - Explosión: radio 58 px. Daño = `max(1, round(45 * (1 - distancia / radio)))` para cada pato dentro del radio.
 - El impacto destruye terreno, lanza escombros, reproduce el efecto pixel art de 900 ms (núcleo, fuego, humo, chispas y escombros tramados), sacude la cámara y suena.
 
 ## Muerte y tumba
 
 - Al llegar a 0% de vida, el pato desaparece y se convierte en tumba de 28x36 px (7x9 celdas) con cruz pixel art de 12x20 px.
-- La tumba hereda la física: rebota en el terreno con restitución 0.5, fricción 0.6 y un máximo de 4 rebotes; suena en cada golpe.
+- La tumba cae en vertical desde donde estaba el pato y se queda en la base de esa columna; no se desplaza en horizontal ni escala a cimas cercanas. Rebota solo en vertical con restitución 0.5 y máximo 4 rebotes, y suena en cada rebote. Si el terreno bajo ella se destruye, cae al nuevo fondo.
 - También muere el pato que cae por debajo de la pantalla.
-- La tumba se oculta si sale de la pantalla.
+- La tumba se oculta si sale de la pantalla y se dibuja por detrás de los patos vivos.
+
+## Zombis
+
+- Si una explosión alcanza una tumba que ya existía antes del impacto (centro dentro del radio de 58 px), hay un 50% de probabilidad de que ese pato reviva como zombie.
+- Un pato solo puede revivir una vez: al revivir queda marcado y, si muere después, su tumba ya no revive.
+- El zombie usa un sprite pixel art propio de 6x6 celdas de 4 px: piel verde, ojo rojo, pico y patas naranjas y la bandana de su equipo, con la misma animación idle y contorno.
+- Vuelve a la rotación de turnos de su equipo con 100% de vida, pero tiene un único turno para disparar (o pasar/suicidarse). Al consumir ese turno explosiona en 44 píxeles rojos de 4 px con gravedad que caen y quedan esparcidos por el suelo; muere definitivamente y no deja tumba.
+- En el HUD su nombre lleva el sufijo `Z` mientras está vivo como zombie.
 
 ## Celebración de baja
 
@@ -82,7 +94,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Presentación pixel art
 
-- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, patos, barras, proyectil, explosión, tumbas y escombros.
+- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, patos, zombis, barras, proyectil, explosión, tumbas y escombros.
 - Dithering ordenado Bayer 4x4 para transiciones, humo, disoluciones y bordes.
 - Tipografía **Jersey 10** y **Jersey 15** (Google Fonts). Solo se rasterizan nítidas en múltiplos de su rejilla: 56/3 px para Jersey 10 y 27 px para Jersey 15.
   - Cuerpo del HUD: Jersey 15 a 27 px.
@@ -94,7 +106,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 - Efectos generados por síntesis offline y guardados como WAV en `public/audio/`.
 - Se cargan con `this.load.audio()` y se reproducen con `this.sound.play()`; no hay WebAudio directo.
-- Sonidos: disparo, impacto, explosión, salto, daño, muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
+- Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
 - Regeneración: `node scripts/generate-sfx.mjs`.
 
 ## Controles
@@ -123,8 +135,12 @@ src/
   terrainGenerator.js Perfil del terreno
   terrain.js          Rejilla destructible y render del terreno
   teams.js            Equipos y colocación de patos
+  duckSprite.js       Mapa pixel art del pato y su contorno
   turnManager.js      Orden de turnos
   player.js           Movimiento, vida, colisiones y barra
+  bloodFx.js          Gotas rojas al recibir daño y explosión roja del zombie
+  zombie.js           Revivir y explosionar zombies
+  zombieSprite.js     Sprite pixel art del pato zombie
   collision.js        Colisión y apoyo entre patos
   corpse.js           Física de la tumba
   cross.js            Cruz pixel art de la lápida

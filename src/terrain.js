@@ -10,6 +10,7 @@ export class Terrain {
   constructor(scene) {
     this.scene = scene;
     this.grid = new Uint8Array(COLS * ROWS);
+    this.stains = new Map();
     this.graphics = scene.add.graphics().setDepth(2);
   }
 
@@ -106,6 +107,29 @@ export class Terrain {
         while (r < ROWS && this.grid[r * COLS + c]) r++;
         this.drawColumn(c, start, r, rockRow);
       }
+    }
+    this.drawStains();
+  }
+
+  // Manchas permanentes de sangre en la celda superior del terreno.
+  addStain(col, row, color) {
+    if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+    const key = `${col},${row}`;
+    if (this.stains.has(key)) return;
+    this.stains.set(key, { col, row, color });
+    this.graphics.fillStyle(color, 1);
+    this.graphics.fillRect(col * CELL, row * CELL, CELL, CELL);
+  }
+
+  drawStains() {
+    for (const [key, stain] of this.stains) {
+      const surface = this.surfaceY(stain.col * CELL + CELL / 2);
+      if (surface === null || surface / CELL !== stain.row) {
+        this.stains.delete(key);
+        continue;
+      }
+      this.graphics.fillStyle(stain.color, 1);
+      this.graphics.fillRect(stain.col * CELL, stain.row * CELL, CELL, CELL);
     }
   }
 

@@ -1,6 +1,7 @@
 // Efectos de sonido gestionados por el SoundManager de Phaser.
 const FILES = {
   shot: 'shot.wav',
+  away: 'away.wav',
   explosion: 'explosion.wav',
   jump: 'jump.wav',
   hit: 'hit.wav',
@@ -32,6 +33,10 @@ export class Sfx {
 
   shot() {
     this.play('shot', { rate: 0.94 + Math.random() * 0.12 });
+  }
+
+  away() {
+    this.play('away', { volume: this.volume * 0.65 });
   }
 
   explosion() {

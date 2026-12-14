@@ -11,7 +11,7 @@ const SHELL = [
 ];
 
 export class Projectile {
-  constructor(scene, terrain, players, owner, x, y, vx, vy, onHit) {
+  constructor(scene, terrain, players, owner, x, y, vx, vy, onHit, onMiss = () => {}) {
     this.scene = scene;
     this.terrain = terrain;
     this.players = players;
@@ -23,6 +23,7 @@ export class Projectile {
     this.age = 0;
     this.dead = false;
     this.onHit = onHit;
+    this.onMiss = onMiss;
     this.points = [];
 
     this.body = scene.add.graphics().setDepth(10);
@@ -45,16 +46,18 @@ export class Projectile {
       this.age += dt;
       this.addTrailPoint();
 
-      const outside = this.x < 0 || this.x > W || this.y > H;
       const hitPlayer = this.players.some(
         (p) =>
           p.alive &&
           p !== this.owner &&
           Math.hypot(p.x - this.x, p.y - this.y) < PLAYER.height / 2 + 4,
       );
-      if (outside || hitPlayer || this.terrain.solidAt(this.x, this.y) || this.age > 10) {
+      if (hitPlayer || this.terrain.solidAt(this.x, this.y) || this.age > 10) {
         this.explodeAt();
+      } else if (this.x < 0 || this.x > W || this.y > H) {
+        this.leaveScreen();
       }
+      // Por arriba puede volver a entrar y no suena.
     }
 
     if (this.dead) return;
@@ -90,6 +93,14 @@ export class Projectile {
       g.fillStyle(0xffd27a, alpha);
       g.fillRect(Math.floor(p.x / CELL) * CELL, Math.floor(p.y / CELL) * CELL, CELL, CELL);
     }
+  }
+
+  leaveScreen() {
+    this.dead = true;
+    this.scene.sfx?.away();
+    this.body.destroy();
+    this.trail.destroy();
+    this.onMiss();
   }
 
   explodeAt() {
