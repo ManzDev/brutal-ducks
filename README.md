@@ -3,6 +3,8 @@
 Juego de artillería por turnos inspirado en Worms, hecho con **Phaser 4** y JavaScript (ESM).
 Los personajes son patitos representados como cuadrados de colores.
 
+Especificación completa del juego: [`docs/GAME.md`](docs/GAME.md).
+
 ## Ejecutar
 
 ```bash
