@@ -34,7 +34,7 @@ export class Hud {
       .setOrigin(0, 0.5)
       .setDepth(21);
 
-    createControls(scene);
+    this.controls = createControls(scene);
     this.refreshTeams();
   }
 

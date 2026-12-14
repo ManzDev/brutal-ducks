@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { W, H, PLAYER } from './config.js';
 import { bury, updateCorpse } from './corpse.js';
 import { updateDance } from './dance.js';
+import { blockedAt, supportAt } from './collision.js';
 
 const HALF_W = PLAYER.width / 2;
 const HALF_H = PLAYER.height / 2;
@@ -80,36 +81,40 @@ export class Player {
   }
 
   resolve() {
+    const players = this.scene.players ?? [];
     const minX = HALF_W + 2;
     const maxX = W - HALF_W - 2;
     if (this.go.x < minX || this.go.x > maxX) {
       this.go.x = Phaser.Math.Clamp(this.go.x, minX, maxX);
       this.body.updateFromGameObject();
     }
+    if (blockedAt(this, players)) {
+      this.go.x = this.prevX;
+      this.body.updateFromGameObject();
+    }
 
+    const support = supportAt(this, players);
     const feet = this.go.y + HALF_H;
-    const surface = this.terrain.surfaceY(this.go.x);
     const ascending = this.body.velocity.y < 0;
 
-    if (surface === null || ascending || feet < surface) {
+    if (support === null || ascending || feet < support) {
       this.grounded = false;
-    } else if (this.grounded && feet - surface > PLAYER.stepUp) {
+    } else if (this.grounded && feet - support > PLAYER.stepUp) {
       // Pared demasiado alta: deshacer el avance horizontal.
       this.go.x = this.prevX;
       this.body.updateFromGameObject();
-      this.snapToGround();
+      this.snapToGround(supportAt(this, players));
     } else {
-      this.snapToGround();
+      this.snapToGround(support);
     }
 
     this.prevX = this.go.x;
     if (this.go.y - HALF_H > H) this.takeDamage(100, true);
   }
 
-  snapToGround() {
-    const surface = this.terrain.surfaceY(this.go.x);
-    if (surface === null) return;
-    this.go.y = surface - HALF_H;
+  snapToGround(support = supportAt(this, this.scene.players ?? [])) {
+    if (support === null) return;
+    this.go.y = support - HALF_H;
     this.body.updateFromGameObject();
     this.body.setVelocityY(0);
     this.grounded = true;

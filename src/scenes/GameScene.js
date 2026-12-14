@@ -34,7 +34,7 @@ export class GameScene extends Phaser.Scene {
     this.turns = new TurnManager(this.teams);
     this.aim = new Aim(this, this.terrain);
     this.hud = new Hud(this, this.teams);
-    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K');
+    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I');
 
     this.beginTurn();
   }
@@ -61,6 +61,9 @@ export class GameScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) {
       this.sfx.toggleMute();
     }
+    if (Phaser.Input.Keyboard.JustDown(this.keys.H)) {
+      this.hud.controls.toggle();
+    }
 
     if (this.state === 'gameover') {
       if (Phaser.Input.Keyboard.JustDown(this.keys.R)) this.scene.restart();
@@ -77,6 +80,13 @@ export class GameScene extends Phaser.Scene {
 
   updateAiming(dt) {
     const keys = this.keys;
+
+    if (Phaser.Input.Keyboard.JustDown(keys.I)) {
+      this.aim.clear();
+      this.afterAction();
+      return;
+    }
+
     const input = {
       left: keys.LEFT.isDown,
       right: keys.RIGHT.isDown,

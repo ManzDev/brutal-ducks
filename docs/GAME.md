@@ -30,6 +30,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Cada pato empieza con **100% de vida**.
 - Barra de vida sobre el pato: 24x8 px con celdas de 4 px (6 celdas), colores verde > 60%, amarillo > 30%, rojo por debajo.
 - El pato activo lleva contorno blanco de 4 px; el resto, contorno oscuro.
+- Los patos vivos colisionan entre sí: se bloquean al caminar de lado y uno puede saltar y quedarse de pie encima de otro. Si el de abajo se mueve o muere, el de arriba pierde el apoyo y cae.
 
 ## Turnos
 
@@ -45,6 +46,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - **Previsualización**: trayectoria simulada con puntos de 4 px y caña de 4 px en la boca del bazooka.
 - **Disparar**: Enter. La velocidad inicial va de 150 a 1150 px/s según la potencia; la gravedad es 900 px/s².
 - **Suicidio**: K quita el 100% de vida al pato activo y termina el turno.
+- **Pasar turno**: I salta el turno sin daño ni disparo y pasa al siguiente pato vivo del equipo contrario.
 
 ## Proyectil e impacto
 
@@ -75,7 +77,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Paneles de equipo en las esquinas superiores: nombre, vida en porcentaje y una `X` en los caídos.
 - Texto de turno centrado arriba, con el color del equipo activo.
 - Ángulo y potencia abajo en el centro, con barra de potencia segmentada en pasos de 4 px (44 celdas) y color según el porcentaje.
-- Leyenda de teclas en un panel vertical a la izquierda.
+- Leyenda de teclas en un panel vertical a la izquierda; **H** lo oculta o lo muestra.
 - **M** silencia o activa el audio; **R** reinicia al terminar.
 
 ## Presentación pixel art
@@ -105,7 +107,9 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 | W S | Ajustar potencia (0% a 100%) |
 | Enter | Disparar |
 | K | Suicidarse |
+| I | Saltar el turno |
 | M | Silenciar / activar sonido |
+| H | Mostrar / ocultar la leyenda de teclas |
 | R | Reiniciar al terminar |
 
 ## Estructura del código
@@ -121,6 +125,7 @@ src/
   teams.js            Equipos y colocación de patos
   turnManager.js      Orden de turnos
   player.js           Movimiento, vida, colisiones y barra
+  collision.js        Colisión y apoyo entre patos
   corpse.js           Física de la tumba
   cross.js            Cruz pixel art de la lápida
   dance.js            Baile de victoria

@@ -24,7 +24,9 @@ Abre la URL que muestre Vite.
 | W S | Ajustar potencia (0% a 100%) |
 | Enter | Disparar el bazooka |
 | K | Suicidarse (el pato activo pierde el 100% de vida) |
+| I | Saltar el turno y pasar al equipo contrario |
 | M | Silenciar / activar sonido |
+| H | Mostrar / ocultar la leyenda de teclas |
 | R | Reiniciar al terminar la partida |
 
 ## Reglas
