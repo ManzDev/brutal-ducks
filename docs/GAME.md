@@ -20,6 +20,15 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
   - **Hierba**: solo en columnas cuya cima coincide con la altura original. Fila superior sólida y borde tramado con Bayer 4x4 (78% / 38% / 16% de densidad en las tres filas de transición).
   - **Tierra** y **roca**, con transición tramada a partir del 62% de la altura.
   - **Terreno excavado**: borde gris quemado (`0x3c3c3c`) de dos celdas, sin hierba nueva.
+
+## Ciclo de día y noche
+
+- El ciclo completo dura 120 s: 60 s para pasar de día a noche y 60 s para volver de noche a día, con transición gradual del cielo entre azul diurno, atardecer/amanecer cálidos y azul noche.
+- El sol recorre un arco por el cielo: se pone por la derecha al atardecer, desaparece tras el horizonte y vuelve a salir por la izquierda al amanecer.
+- La luna recorre el arco opuesto: sale por la izquierda al atardecer, se ve alta de noche y se pone por la derecha al amanecer mientras sale el sol.
+- Las nubes se desvanecen hasta ser transparentes de noche y recuperan su opacidad de día.
+- Luz volumétrica del sol: halo radial y 9 haces aditivos suaves (no pixel art, con mezcla ADD) que siguen al sol, oscilan lentamente y se tiñen de naranja en atardecer/amanecer; desaparecen con el sol de noche.
+- Una capa azul oscura semitransparente oscurece el mundo de noche sin afectar al HUD.
 - Los impactos sobre el terreno generan **escombros**: un bloque por columna afectada, lanzado desde el borde que tenía el suelo. Celdas de 4 px (algunos bloques de 2x2 celdas), gravedad real, vida de 0,65 a 1,05 s y desaparición por dithering ordenado Bayer. Colores según la capa: hierba, verde oscuro, tierra, roca o borde quemado.
 - Las gotas de sangre que caen sobre el terreno dejan manchas rojas permanentes de 4 px en la celda superior de esa columna; si el terreno de esa columna se destruye, la mancha desaparece.
 
@@ -94,7 +103,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Presentación pixel art
 
-- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, patos, zombis, barras, proyectil, explosión, tumbas y escombros.
+- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, luna, patos, zombis, barras, proyectil, explosión, tumbas y escombros.
 - Dithering ordenado Bayer 4x4 para transiciones, humo, disoluciones y bordes.
 - Tipografía **Jersey 10** y **Jersey 15** (Google Fonts). Solo se rasterizan nítidas en múltiplos de su rejilla: 56/3 px para Jersey 10 y 27 px para Jersey 15.
   - Cuerpo del HUD: Jersey 15 a 27 px.

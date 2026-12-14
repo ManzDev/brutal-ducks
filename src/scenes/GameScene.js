@@ -26,7 +26,7 @@ export class GameScene extends Phaser.Scene {
     this.state = 'aiming';
     this.projectile = null;
     this.sfx = new Sfx(this);
-    drawSky(this);
+    this.sky = drawSky(this);
 
     this.terrain = new Terrain(this);
     this.terrain.generate();
@@ -58,6 +58,7 @@ export class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = delta / 1000;
+    this.sky.update(delta);
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) {
       this.sfx.toggleMute();

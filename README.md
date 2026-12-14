@@ -37,6 +37,7 @@ Abre la URL que muestre Vite.
 - La explosión quita vida según la distancia al impacto y destruye terreno de forma permanente.
 - Un pato que cae fuera de la zona visible muere.
 - Una explosión cerca de una tumba tiene un 50% de probabilidad de revivir al pato como zombie por un único turno; al consumirlo explota en píxeles rojos.
+- El cielo cambia poco a poco entre día y noche: 60 s para anochecer y 60 s para amanecer, con sol, luna, nubes y luz volumétrica del sol.
 - Gana el equipo que deje al otro sin patos vivos.
 
 ## Sonido

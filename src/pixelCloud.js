@@ -98,3 +98,27 @@ export function drawSun(scene, x, y) {
   g.fillRect(-8 * PX, -4 * PX, PX, PX);
   return g;
 }
+
+export function drawMoon(scene, x, y) {
+  const radius = 10;
+  const outer = radius + 4;
+  const g = scene.add.graphics().setDepth(1).setPosition(x, y);
+
+  for (let r = -outer; r <= outer; r++) {
+    for (let c = -outer; c <= outer; c++) {
+      const dist = Math.hypot(c, r);
+      const level = levelAt(c + 64, r + 64);
+      const cut = Math.hypot(c - 4, r + 2);
+
+      if (dist <= radius && cut > radius * 0.8) {
+        const crater = (c === -4 && r === -2) || (c === 1 && r === 3) || (c === -2 && r === 1);
+        g.fillStyle(crater ? 0xc9c6a0 : 0xfff5cc, 1);
+        g.fillRect(c * PX, r * PX, PX, PX);
+      } else if (dist <= outer && level < (outer - dist) / 3.5) {
+        g.fillStyle(0xbcd0f0, 0.55);
+        g.fillRect(c * PX, r * PX, PX, PX);
+      }
+    }
+  }
+  return g;
+}
