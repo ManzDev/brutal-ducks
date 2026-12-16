@@ -53,6 +53,7 @@ function sample(t) {
 class Sky {
   constructor(scene) {
     this.elapsed = 0;
+    this.nightFactor = 0;
     this.bg = scene.add.graphics().setDepth(0);
     this.sun = drawSun(scene, 0, 0);
     this.moon = drawMoon(scene, 0, 0);
@@ -88,6 +89,7 @@ class Sky {
     bg.fillRect(0, 0, W, H);
 
     const angle = Math.PI * 2 * t - Math.PI / 2;
+    this.nightFactor = (1 + Math.sin(angle)) / 2;
     const sunX = W * 0.5 + Math.cos(angle) * ORBIT_X;
     const sunY = HORIZON_Y + Math.sin(angle) * ORBIT_Y;
     const moonX = W * 0.5 - Math.cos(angle) * ORBIT_X;

@@ -35,7 +35,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 ## Equipos y jugadores
 
 - Dos equipos: **Equipo Rojo** y **Equipo Azul**, con tres patos cada uno.
-- Nombres: Pato Brasa / Pato Fuego / Pato Chili y Pato Glacial / Pato Escarcha / Pato Trueno.
+- Nombres: Cuacstein / Cuacrié / Patesla (Einstein, Curie y Tesla) y CuacNewton / Cuacwin / Cuacking (Newton, Darwin y Hawking), con "cuac" y "pato" como juego de palabras.
 - Reparto horizontal: 8%, 21% y 34% del ancho para el rojo; 66%, 79% y 92% para el azul.
 - Cada pato empieza con **100% de vida**.
 - Animación idle cuando el pato está quieto y apoyado: el cuerpo baja 4 px ocultando las patas y parpadea. Al aterrizar tras un salto o caída muestra ese mismo frame agachado durante 160 ms.
@@ -71,6 +71,8 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 ## Muerte y tumba
 
 - Al llegar a 0% de vida, el pato desaparece y se convierte en tumba de 28x36 px (7x9 celdas) con cruz pixel art de 12x20 px.
+- Si lo mata un pato del equipo contrario, aparece un ángel pato semitransparente de 11x8 celdas de 4 px (con alas, aureola dorada y la bandana de su equipo) que asciende y se desvanece durante 1,5 s.
+- Si se suicida, lo mata su propia explosión o lo mata un compañero de equipo, aparece una llamarada pixel art desde abajo de 4 px por celda: el pato queda carbonizado, se ven sus huesitos, la llama se apaga y los huesos se rompen en trozos (cráneo, costillas y patas) que caen al suelo y quedan esparcidos como píxeles de hueso carbonizado en la superficie del terreno (desaparecen si se destruye esa columna). Duración total ~2,4 s.
 - La tumba cae en vertical desde donde estaba el pato y se queda en la base de esa columna; no se desplaza en horizontal ni escala a cimas cercanas. Rebota solo en vertical con restitución 0.5 y máximo 4 rebotes, y suena en cada rebote. Si el terreno bajo ella se destruye, cae al nuevo fondo.
 - También muere el pato que cae por debajo de la pantalla.
 - La tumba se oculta si sale de la pantalla y se dibuja por detrás de los patos vivos.
@@ -118,6 +120,14 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
 - Regeneración: `node scripts/generate-sfx.mjs`.
 
+## Música
+
+- Dos pistas chiptune en bucle sin cortes, sintetizadas offline a 22050 Hz mono: `music-day.wav` (45,7 s, 84 BPM) es un tema de día alegre y relajado en Do mayor con lead de triángulo; `music-night.wav` (40 s, 96 BPM) tiene un mood misterioso de nivel subterráneo clásico en Re menor, con melodía propia entrecortada con silencios, bajo grave staccato en saltos de octava, ecos suaves de pulso filtrado y percusión mínima.
+- Cada pista tiene su propio tempo y duración; nunca suenan a la vez, así que no necesitan estar sincronizadas entre sí.
+- `Music` reproduce ambas con Phaser (`scene.sound.add` con `loop: true`) pero nunca las mezcla: el relevo está adelantado (`FADE_OFFSET = 0,25`), así que el día se apaga antes del atardecer y la noche ya está sonando cuando se pone el sol, subiendo hasta completo a medianoche; al amanecer se invierte. Volumen general 0,10.
+- La tecla **M** silencia también la música mediante el mute global de Phaser; al reiniciar la escena se detiene y arranca de nuevo.
+- Regeneración: `node scripts/generate-music.mjs`.
+
 ## Controles
 
 | Tecla | Acción |
@@ -148,6 +158,9 @@ src/
   turnManager.js      Orden de turnos
   player.js           Movimiento, vida, colisiones y barra
   bloodFx.js          Gotas rojas al recibir daño y explosión roja del zombie
+  deathFx.js          Animación del ángel pato y reexportación de burnFx
+  burnFx.js           Cremación, huesitos y caída al suelo
+  angelSprite.js      Sprite pixel art del ángel pato
   zombie.js           Revivir y explosionar zombies
   zombieSprite.js     Sprite pixel art del pato zombie
   collision.js        Colisión y apoyo entre patos
@@ -162,6 +175,7 @@ src/
   sky.js              Cielo
   pixelCloud.js       Sol y nubes con dithering
   sfx.js              Carga y reproducción de sonido
+  music.js            Música adaptativa día/noche con crossfade
   hud.js              Interfaz de la partida
   gameOver.js         Fin de partida
   scenes/GameScene.js Orquestación

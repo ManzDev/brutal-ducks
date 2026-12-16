@@ -4,7 +4,16 @@ import { blastFx } from './blastFx.js';
 import { debrisFx } from './debris.js';
 import { reviveZombie, REVIVE_CHANCE } from './zombie.js';
 
-export function explode(scene, terrain, players, x, y, radius = WEAPON.radius, maxDamage = WEAPON.maxDamage) {
+export function explode(
+  scene,
+  terrain,
+  players,
+  x,
+  y,
+  attacker = null,
+  radius = WEAPON.radius,
+  maxDamage = WEAPON.maxDamage,
+) {
   const { columns, tops } = terrain.destroyCircle(x, y, radius);
   if (columns.length) debrisFx(scene, terrain, x, columns, tops);
 
@@ -26,7 +35,7 @@ export function explode(scene, terrain, players, x, y, radius = WEAPON.radius, m
     if (distance > radius) continue;
     const damage = Math.max(1, Math.round(maxDamage * (1 - distance / radius)));
     const wasAlive = player.alive;
-    player.takeDamage(damage);
+    player.takeDamage(damage, false, attacker);
     if (wasAlive && !player.alive) killed.push(player);
     damaged = true;
   }

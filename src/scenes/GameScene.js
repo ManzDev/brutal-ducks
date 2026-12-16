@@ -12,6 +12,7 @@ import { drawSky } from '../sky.js';
 import { finishGame } from '../gameOver.js';
 import { celebrateKill } from '../dance.js';
 import { explodeZombie } from '../zombie.js';
+import { Music } from '../music.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -27,6 +28,8 @@ export class GameScene extends Phaser.Scene {
     this.projectile = null;
     this.sfx = new Sfx(this);
     this.sky = drawSky(this);
+    this.music = new Music(this);
+    this.music.start();
 
     this.terrain = new Terrain(this);
     this.terrain.generate();
@@ -59,6 +62,7 @@ export class GameScene extends Phaser.Scene {
   update(time, delta) {
     const dt = delta / 1000;
     this.sky.update(delta);
+    this.music.update(this.sky.nightFactor);
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) {
       this.sfx.toggleMute();
@@ -145,7 +149,7 @@ export class GameScene extends Phaser.Scene {
 
   onImpact(x, y) {
     this.projectile = null;
-    const killed = explode(this, this.terrain, this.players, x, y);
+    const killed = explode(this, this.terrain, this.players, x, y, this.attacker);
     if (!this.attacker?.zombie && celebrateKill(this.attacker, killed)) this.sfx.dance();
     this.hud.refreshTeams();
     this.time.delayedCall(900, () => this.afterAction());

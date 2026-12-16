@@ -7,6 +7,7 @@ import { blockedAt, supportAt } from './collision.js';
 import { drawDuck, idleFrameAt, IDLE_CYCLE } from './duckSprite.js';
 import { drawZombie } from './zombieSprite.js';
 import { bloodFx } from './bloodFx.js';
+import { angelFx, burnFx } from './deathFx.js';
 
 const HALF_W = PLAYER.width / 2;
 const HALF_H = PLAYER.height / 2;
@@ -178,7 +179,7 @@ export class Player {
     this.grounded = true;
   }
 
-  takeDamage(amount, instant = false) {
+  takeDamage(amount, instant = false, attacker = null) {
     if (!this.alive) return 0;
     const damage = instant ? this.health : Math.min(this.health, Math.max(1, Math.round(amount)));
     const lethal = this.health - damage <= 0;
@@ -187,6 +188,8 @@ export class Player {
     if (this.health <= 0) {
       this.health = 0;
       this.alive = false;
+      const enemy = attacker && attacker !== this && attacker.team !== this.team;
+      this.deathCause = enemy ? 'angel' : 'fire';
       this.die();
     } else {
       this.drawSprite();
@@ -196,6 +199,11 @@ export class Player {
   }
 
   die() {
+    if (this.deathCause === 'angel') {
+      angelFx(this.scene, this.x, this.y, this.team.color);
+    } else {
+      burnFx(this.scene, this.x, this.y, this.team.color);
+    }
     bury(this);
   }
 

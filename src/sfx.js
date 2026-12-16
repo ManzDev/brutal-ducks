@@ -12,6 +12,8 @@ const FILES = {
   dance3: 'dance3.wav',
   turn: 'turn.wav',
   win: 'win.wav',
+  musicDay: 'music-day.wav',
+  musicNight: 'music-night.wav',
 };
 
 export function loadSfx(scene) {

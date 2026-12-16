@@ -47,14 +47,14 @@ export const TEAM_DEFS = [
     id: 'red',
     name: 'Equipo Rojo',
     color: COLORS.red,
-    names: ['Pato Brasa', 'Pato Fuego', 'Pato Chili'],
+    names: ['Cuacstein', 'Cuacrié', 'Patesla'],
     spawns: [0.08, 0.21, 0.34],
   },
   {
     id: 'blue',
     name: 'Equipo Azul',
     color: COLORS.blue,
-    names: ['Pato Glacial', 'Pato Escarcha', 'Pato Trueno'],
+    names: ['CuacNewton', 'Cuacwin', 'Cuacking'],
     spawns: [0.66, 0.79, 0.92],
   },
 ];
