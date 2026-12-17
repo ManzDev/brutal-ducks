@@ -63,7 +63,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Armas y munición
 
-- El arsenal está definido en `src/weapons.js` y contiene:
+- El arsenal está definido en `src/weapons/weapons.js` y contiene:
   - **Lanzamigas** (bazooka): proyectil balístico, radio 58 px, daño máximo 45 y munición infinita.
   - **Granada**: granada verde básica de radio 58 px y daño máximo 45, con 3 usos por equipo. Se lanza con velocidad inicial de 180 a 780 px/s según la potencia, rebota en el terreno y explota una sola vez al agotarse su mecha de 1,6 s.
   - **Granada frag.** (fragmentación): granada roja con 1 uso por equipo y las mismas características de lanzamiento que la Granada. Al explotar libera 6 fragmentos rojos en abanico que rebotan, explotan a los 0,55 s con radio 34 px y daño máximo 24.
@@ -71,7 +71,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
   - **Gallina**: arma caminante con munición infinita y explosión de radio 58 px y daño máximo 45. Aparece delante del pato activo mirando hacia donde él mira, camina a 125 px/s por el terreno, salta con espacio, explota con doble pulsación rápida de espacio o a los 8 s de timeout, y cacarea de vez en cuando.
 - Cada equipo tiene su propia munición por arma. Se gasta un uso al disparar (impacte o no); el Lanzamigas, el Bate y la Gallina son infinitos, la Granada empieza con 3 y la Granada frag. con 1.
 - Al agotarse el arma seleccionada se cambia automáticamente a la primera disponible con munición; las armas sin munición no entran en la rotación.
-- Cada arma tiene un sprite pixel art de celdas de 4 px en `src/weaponSprites.js`. El Lanzamigas mide 20x9 celdas (80x36 px): tubo verde oliva con brillo y sombra, culata de madera, mira superior, empuñadura y boca metálica acampanada. La Granada mide 7x8 celdas (28x32 px) y es verde con brillo y mecha metálica; la Granada frag. usa el mismo mapa en rojo. El Bate mide 16x5 celdas (64x20 px), con mango fino y barril grueso de madera. La Gallina mide 10x8 celdas (40x32 px): cuerpo blanco, cresta roja, ojo oscuro, pico y patas naranjas. El HUD muestra el icono, el nombre y la munición del arma del pato activo justo debajo de "Turno de …", sobre un panel oscuro semitransparente.
+- Cada arma tiene un sprite pixel art de celdas de 4 px en `src/weapons/weaponSprites.js`. El Lanzamigas mide 20x9 celdas (80x36 px): tubo verde oliva con brillo y sombra, culata de madera, mira superior, empuñadura y boca metálica acampanada. La Granada mide 7x8 celdas (28x32 px) y es verde con brillo y mecha metálica; la Granada frag. usa el mismo mapa en rojo. El Bate mide 16x5 celdas (64x20 px), con mango fino y barril grueso de madera. La Gallina mide 10x8 celdas (40x32 px): cuerpo blanco, cresta roja, ojo oscuro, pico y patas naranjas. El HUD muestra el icono, el nombre y la munición del arma del pato activo justo debajo de "Turno de …", sobre un panel oscuro semitransparente.
 
 ## Proyectil e impacto
 
@@ -179,43 +179,52 @@ src/
   main.js             Configuración de Phaser y espera de fuentes
   config.js           Constantes de tamaño, física, colores y equipos
   theme.js            Tipografía, tamaños de rejilla y contorno
-  controls.js         Leyenda de teclas
-  terrainGenerator.js Perfil del terreno
-  terrain.js          Rejilla destructible y render del terreno
-  teams.js            Equipos y colocación de patos
-  duckNames.js        Bolsa de 50 nombres y sorteo por partida
-  duckSprite.js       Mapa pixel art del pato y su contorno
-  turnManager.js      Orden de turnos
-  player.js           Movimiento, vida, colisiones y barra
-  bloodFx.js          Gotas rojas al recibir daño y explosión roja del zombie
-  deathFx.js          Animación del ángel pato y reexportación de burnFx
-  burnFx.js           Cremación, huesitos y caída al suelo
-  angelSprite.js      Sprite pixel art del ángel pato
-  zombie.js           Revivir y explosionar zombies
-  zombieSprite.js     Sprite pixel art del pato zombie
-  collision.js        Colisión y apoyo entre patos
-  corpse.js           Física de la tumba
-  cross.js            Cruz pixel art de la lápida
-  dance.js            Baile de victoria
-  weapons.js          Catálogo de armas, munición y rotación
-  weaponSprites.js    Sprites pixel art de las armas para el HUD
-  aim.js              Ángulo, potencia y previsualización
-  projectile.js       Proyectil balístico pixel art
-  grenade.js          Granada con rebotes, mecha y explosión
-  fragments.js        Fragmentos de la granada de fragmentación
-  bat.js              Bate: objetivo adyacente, golpe y animación de swing
-  knockback.js        Física del pato lanzado por el bate
-  chicken.js          Gallina caminante, salto, obstáculos, cacareo y timeout
-  powerup.js          Powerups: caída del 35%, física, recogida y textos
-  powerupSprites.js   Sprites pixel art de caja de madera y botiquín
-  explosion.js        Destrucción, daño y escombros
-  blastFx.js          Efecto visual de la explosión
-  debris.js           Escombros de hierba y tierra
-  sky.js              Cielo
-  pixelCloud.js       Sol y nubes con dithering
-  sfx.js              Carga y reproducción de sonido
-  music.js            Música adaptativa día/noche con crossfade
-  hud.js              Interfaz de la partida
-  gameOver.js         Fin de partida
-  scenes/GameScene.js Orquestación
+  scenes/
+    GameScene.js      Orquestación
+  core/
+    terrainGenerator.js Perfil del terreno
+    terrain.js        Rejilla destructible y render del terreno
+    teams.js          Equipos y colocación de patos
+    duckNames.js      Bolsa de 50 nombres y sorteo por partida
+    turnManager.js    Orden de turnos
+  duck/
+    player.js         Movimiento, vida, colisiones y barra
+    duckSprite.js     Mapa pixel art del pato y su contorno
+    zombie.js         Revivir y explosionar zombies
+    zombieSprite.js   Sprite pixel art del pato zombie
+    collision.js      Colisión y apoyo entre patos
+    knockback.js      Física del pato lanzado por el bate
+    corpse.js         Física de la tumba
+    cross.js          Cruz pixel art de la lápida
+  weapons/
+    weapons.js        Catálogo de armas, munición y rotación
+    weaponSprites.js  Sprites pixel art de las armas para el HUD
+    aim.js            Ángulo, potencia y previsualización
+    projectile.js     Proyectil balístico pixel art
+    grenade.js        Granada con rebotes, mecha y explosión
+    fragments.js      Fragmentos de la granada de fragmentación
+    bat.js            Bate: objetivo adyacente, golpe y animación de swing
+    chicken.js        Gallina caminante, salto, obstáculos, cacareo y timeout
+  fx/
+    explosion.js      Destrucción, daño y escombros
+    blastFx.js        Efecto visual de la explosión
+    debris.js         Escombros de hierba y tierra
+    bloodFx.js        Gotas rojas al recibir daño y explosión roja del zombie
+    burnFx.js         Cremación, huesitos y caída al suelo
+    deathFx.js        Animación del ángel pato y reexportación de burnFx
+    angelSprite.js    Sprite pixel art del ángel pato
+    dance.js          Baile de victoria
+  world/
+    sky.js            Cielo
+    pixelCloud.js     Sol y nubes con dithering
+  items/
+    powerup.js        Powerups: caída del 35%, física, recogida y textos
+    powerupSprites.js Sprites pixel art de caja de madera y botiquín
+  ui/
+    controls.js       Leyenda de teclas
+    hud.js            Interfaz de la partida
+    gameOver.js       Fin de partida
+  audio/
+    sfx.js            Carga y reproducción de sonido
+    music.js          Música adaptativa día/noche con crossfade
 ```

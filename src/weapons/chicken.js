@@ -1,5 +1,5 @@
 // Gallina: camina por el terreno, salta con espacio, cacarea y explota a los 8 s.
-import { GRAVITY, H, PLAYER, W } from './config.js';
+import { GRAVITY, H, PLAYER, W } from '../config.js';
 import { getWeaponSprite } from './weaponSprites.js';
 
 const SUBSTEP_MS = 1000 / 240;

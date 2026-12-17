@@ -1,5 +1,5 @@
 // Tumba pixel art: el jugador muerto deja una lápida que cae en su misma columna.
-import { H, PLAYER } from './config.js';
+import { H, PLAYER } from '../config.js';
 import { drawCross } from './cross.js';
 import { resetKnockback } from './knockback.js';
 

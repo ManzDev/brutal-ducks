@@ -1,8 +1,8 @@
 // Explosión: destruye terreno, aplica daño por cercanía y lanza el efecto visual.
-import { WEAPON } from './config.js';
+import { WEAPON } from '../config.js';
 import { blastFx } from './blastFx.js';
 import { debrisFx } from './debris.js';
-import { reviveZombie, REVIVE_CHANCE } from './zombie.js';
+import { reviveZombie, REVIVE_CHANCE } from '../duck/zombie.js';
 
 export function explode(
   scene,

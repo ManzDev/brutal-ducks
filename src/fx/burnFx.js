@@ -1,5 +1,5 @@
 // Cremación: llamarada, pato carbonizado y huesitos que caen esparcidos al suelo.
-import { GRAVITY, H } from './config.js';
+import { GRAVITY, H } from '../config.js';
 
 const CELL = 4;
 const CHARRED = [

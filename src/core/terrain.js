@@ -1,5 +1,5 @@
 // Terreno destructible basado en una rejilla de celdas y altura por columna.
-import { COLS, ROWS, CELL, COLORS } from './config.js';
+import { COLS, ROWS, CELL, COLORS } from '../config.js';
 import { generateHeightmap } from './terrainGenerator.js';
 
 // Matriz de Bayer 4x4 para la transición tramada entre tierra y roca.

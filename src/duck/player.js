@@ -1,13 +1,13 @@
 // Pato jugador: sprite pixel art con física arcade y colisión contra el heightmap.
 import Phaser from 'phaser';
-import { W, H, PLAYER } from './config.js';
+import { W, H, PLAYER } from '../config.js';
 import { bury, updateCorpse } from './corpse.js';
-import { updateDance } from './dance.js';
+import { updateDance } from '../fx/dance.js';
 import { blockedAt, supportAt } from './collision.js';
 import { drawDuck, idleFrameAt, IDLE_CYCLE } from './duckSprite.js';
 import { drawZombie } from './zombieSprite.js';
-import { bloodFx } from './bloodFx.js';
-import { angelFx, burnFx } from './deathFx.js';
+import { bloodFx } from '../fx/bloodFx.js';
+import { angelFx, burnFx } from '../fx/deathFx.js';
 import { resetKnockback, updateKnockback } from './knockback.js';
 
 const HALF_W = PLAYER.width / 2;

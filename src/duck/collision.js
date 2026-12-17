@@ -1,5 +1,5 @@
 // Colisiones entre patos vivos: se bloquean de lado y se puede estar encima.
-import { PLAYER } from './config.js';
+import { PLAYER } from '../config.js';
 
 const HALF_H = PLAYER.height / 2;
 

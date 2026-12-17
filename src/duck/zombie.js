@@ -1,7 +1,7 @@
 // Zombis: un pato muerto puede revivir una sola vez si una explosión le cae cerca.
-import { PLAYER } from './config.js';
+import { PLAYER } from '../config.js';
 import { TOMB_HALF_H } from './corpse.js';
-import { redBurst } from './bloodFx.js';
+import { redBurst } from '../fx/bloodFx.js';
 import { resetKnockback } from './knockback.js';
 
 export const REVIVE_CHANCE = 0.5;

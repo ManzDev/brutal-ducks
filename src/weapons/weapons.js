@@ -1,5 +1,5 @@
 // Catálogo de armas y munición por equipo.
-import { WEAPON } from './config.js';
+import { WEAPON } from '../config.js';
 
 export const WEAPONS = [
   {

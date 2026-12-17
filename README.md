@@ -74,41 +74,52 @@ src/
   main.js            Configuración de Phaser y espera de la fuente
   config.js          Constantes (tamaño, física, colores, equipos)
   theme.js           Tipografía y estilos de texto
-  controls.js        Panel vertical con la leyenda de teclas
-  terrainGenerator.js Perfil del terreno
-  terrain.js          Rejilla destructible y render del terreno
-  teams.js            Creación de equipos y colocación de patos
-  duckNames.js        Bolsa de 50 nombres y sorteo por partida
-  duckSprite.js       Sprite pixel art del pato
-  zombieSprite.js     Sprite pixel art del pato zombie
-  turnManager.js      Orden de turnos
-  player.js           Movimiento, vida y colisiones del pato
-  bloodFx.js          Gotas rojas al recibir daño y explosión roja del zombie
-  deathFx.js          Animación del ángel pato
-  burnFx.js           Cremación, huesitos y caída al suelo
-  angelSprite.js      Sprite pixel art del ángel pato
-  zombie.js           Revivir y explosionar zombies
-  corpse.js           Física de la tumba al morir
-  cross.js            Cruz pixel art de la lápida
-  dance.js            Baile de victoria y celebración de bajas
-  weapons.js          Catálogo de armas, munición y rotación
-  weaponSprites.js    Sprites pixel art de las armas para el HUD
-  aim.js              Ángulo, potencia y previsualización
-  projectile.js       Proyectil balístico
-  grenade.js          Granada con rebotes, mecha y explosión
-  fragments.js        Fragmentos de la granada de fragmentación
-  bat.js              Bate cuerpo a cuerpo y animación de golpe
-  knockback.js        Física del pato lanzado por el bate
-  chicken.js          Gallina caminante, salto, obstáculos y timeout
-  powerup.js          Powerups: caída del 35%, física, recogida y textos
-  powerupSprites.js   Sprites pixel art de caja de madera y botiquín
-  explosion.js        Daño y destrucción por explosión
-  blastFx.js          Efecto visual de la explosión
-  debris.js           Escombros de hierba y tierra al impactar
-  sky.js              Cielo
-  pixelCloud.js       Sol y nubes pixel art con dithering
-  sfx.js              Carga y reproducción de sonidos
-  music.js            Música adaptativa día/noche con crossfade
-  hud.js              Interfaz de la partida
-  scenes/GameScene.js Orquestación de la partida
+  scenes/
+    GameScene.js     Orquestación de la partida
+  core/
+    terrainGenerator.js Perfil del terreno
+    terrain.js       Rejilla destructible y render del terreno
+    teams.js         Creación de equipos y colocación de patos
+    duckNames.js     Bolsa de 50 nombres y sorteo por partida
+    turnManager.js   Orden de turnos
+  duck/
+    player.js        Movimiento, vida y colisiones del pato
+    duckSprite.js    Sprite pixel art del pato
+    zombie.js        Revivir y explosionar zombies
+    zombieSprite.js  Sprite pixel art del pato zombie
+    collision.js     Colisión y apoyo entre patos
+    knockback.js     Física del pato lanzado por el bate
+    corpse.js        Física de la tumba al morir
+    cross.js         Cruz pixel art de la lápida
+  weapons/
+    weapons.js       Catálogo de armas, munición y rotación
+    weaponSprites.js Sprites pixel art de las armas para el HUD
+    aim.js           Ángulo, potencia y previsualización
+    projectile.js    Proyectil balístico
+    grenade.js       Granada con rebotes, mecha y explosión
+    fragments.js     Fragmentos de la granada de fragmentación
+    bat.js           Bate cuerpo a cuerpo y animación de golpe
+    chicken.js       Gallina caminante, salto, obstáculos y timeout
+  fx/
+    explosion.js     Daño y destrucción por explosión
+    blastFx.js       Efecto visual de la explosión
+    debris.js        Escombros de hierba y tierra al impactar
+    bloodFx.js       Gotas rojas al recibir daño y explosión roja del zombie
+    burnFx.js        Cremación, huesitos y caída al suelo
+    deathFx.js       Animación del ángel pato
+    angelSprite.js   Sprite pixel art del ángel pato
+    dance.js         Baile de victoria y celebración de bajas
+  world/
+    sky.js           Cielo
+    pixelCloud.js    Sol y nubes pixel art con dithering
+  items/
+    powerup.js       Powerups: caída del 35%, física, recogida y textos
+    powerupSprites.js Sprites pixel art de caja de madera y botiquín
+  ui/
+    controls.js      Panel vertical con la leyenda de teclas
+    hud.js           Interfaz de la partida
+    gameOver.js      Fin de partida
+  audio/
+    sfx.js           Carga y reproducción de sonidos
+    music.js         Música adaptativa día/noche con crossfade
 ```

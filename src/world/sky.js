@@ -1,6 +1,6 @@
 // Fondo de cielo con ciclo dinámico de día y noche, sol, luna, nubes y luz volumétrica.
 import Phaser from 'phaser';
-import { W, H, COLORS } from './config.js';
+import { W, H, COLORS } from '../config.js';
 import { drawCloud, drawSun, drawMoon } from './pixelCloud.js';
 
 const DAY_TO_NIGHT_MS = 60000;

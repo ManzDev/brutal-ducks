@@ -1,8 +1,8 @@
 // Crea los equipos y reparte a los patos sobre el terreno.
-import { W, TEAM_DEFS } from './config.js';
-import { Player } from './player.js';
+import { W, TEAM_DEFS } from '../config.js';
+import { Player } from '../duck/player.js';
 import { pickDuckNames } from './duckNames.js';
-import { initTeamWeapons } from './weapons.js';
+import { initTeamWeapons } from '../weapons/weapons.js';
 
 export function createTeams(scene, terrain) {
   const names = pickDuckNames(TEAM_DEFS.length * 3);

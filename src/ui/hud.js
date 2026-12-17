@@ -1,11 +1,11 @@
 // Interfaz: equipos, vida, turno, ángulo/potencia y resultado final.
-import { W, H } from './config.js';
-import { textStyle, GRID, BODY, FONT_BODY } from './theme.js';
+import { W, H } from '../config.js';
+import { textStyle, GRID, BODY, FONT_BODY } from '../theme.js';
 import { createControls } from './controls.js';
 import {
   drawWeaponSprite,
   getWeaponIconSize,
-} from './weaponSprites.js';
+} from '../weapons/weaponSprites.js';
 
 const MARGIN = 18;
 const HEALTH_GAP = 360;

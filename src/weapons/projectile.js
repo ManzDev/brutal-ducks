@@ -1,5 +1,5 @@
 // Proyectil balístico pixel art con paso fino para no atravesar el terreno.
-import { W, H, PLAYER, WEAPON } from './config.js';
+import { W, H, PLAYER, WEAPON } from '../config.js';
 
 const SUBSTEP_MS = 1000 / 240;
 const CELL = 4;

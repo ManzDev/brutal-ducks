@@ -1,5 +1,5 @@
 // Fragmentos de la granada de fragmentación: salen despedidos, rebotan y explotan.
-import { GRAVITY } from './config.js';
+import { GRAVITY } from '../config.js';
 
 const SUBSTEP_MS = 1000 / 240;
 const RESTITUTION = 0.35;

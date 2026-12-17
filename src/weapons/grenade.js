@@ -1,5 +1,5 @@
 // Granada básica: se lanza, rebota en el terreno y explota al agotarse la mecha.
-import { GRAVITY } from './config.js';
+import { GRAVITY } from '../config.js';
 
 const SUBSTEP_MS = 1000 / 240;
 const RESTITUTION = 0.55;

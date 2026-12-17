@@ -1,5 +1,5 @@
 // Baile de victoria: saltitos breves y celebración tras eliminar a un rival.
-import { PLAYER } from './config.js';
+import { PLAYER } from '../config.js';
 
 const HALF_H = PLAYER.height / 2;
 

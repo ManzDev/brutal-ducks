@@ -1,5 +1,5 @@
 // Empuje físico del bate: lanza al pato, lo desliza al aterrizar y le devuelve el control.
-import { PLAYER } from './config.js';
+import { PLAYER } from '../config.js';
 
 const SLIDE_DAMP = 0.08;
 const MIN_SLIDE = 60;

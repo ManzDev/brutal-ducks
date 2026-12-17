@@ -1,6 +1,6 @@
 // Apuntado: ángulo, potencia y previsualización de la trayectoria.
 import Phaser from 'phaser';
-import { W, H, WEAPON } from './config.js';
+import { W, H, WEAPON } from '../config.js';
 
 export class Aim {
   constructor(scene, terrain) {

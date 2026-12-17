@@ -1,24 +1,24 @@
 // Escena principal: terreno, equipos, turnos, apuntado y disparo.
 import Phaser from 'phaser';
-import { Terrain } from '../terrain.js';
-import { createTeams } from '../teams.js';
-import { TurnManager } from '../turnManager.js';
-import { Aim } from '../aim.js';
-import { Projectile } from '../projectile.js';
-import { Grenade } from '../grenade.js';
-import { spawnFragments } from '../fragments.js';
-import { findBatTarget, strikeWithBat } from '../bat.js';
-import { spawnChicken } from '../chicken.js';
-import { POWERUP, maybeDropPowerup, showPickupText } from '../powerup.js';
-import { explode } from '../explosion.js';
-import { Hud } from '../hud.js';
-import { Sfx, loadSfx } from '../sfx.js';
-import { drawSky } from '../sky.js';
-import { finishGame } from '../gameOver.js';
-import { celebrateKill } from '../dance.js';
-import { explodeZombie } from '../zombie.js';
-import { Music } from '../music.js';
-import { addWeaponAmmo, cycleWeapon, consumeWeapon, getWeapon } from '../weapons.js';
+import { Terrain } from '../core/terrain.js';
+import { createTeams } from '../core/teams.js';
+import { TurnManager } from '../core/turnManager.js';
+import { Aim } from '../weapons/aim.js';
+import { Projectile } from '../weapons/projectile.js';
+import { Grenade } from '../weapons/grenade.js';
+import { spawnFragments } from '../weapons/fragments.js';
+import { findBatTarget, strikeWithBat } from '../weapons/bat.js';
+import { spawnChicken } from '../weapons/chicken.js';
+import { POWERUP, maybeDropPowerup, showPickupText } from '../items/powerup.js';
+import { explode } from '../fx/explosion.js';
+import { Hud } from '../ui/hud.js';
+import { Sfx, loadSfx } from '../audio/sfx.js';
+import { drawSky } from '../world/sky.js';
+import { finishGame } from '../ui/gameOver.js';
+import { celebrateKill } from '../fx/dance.js';
+import { explodeZombie } from '../duck/zombie.js';
+import { Music } from '../audio/music.js';
+import { addWeaponAmmo, cycleWeapon, consumeWeapon, getWeapon } from '../weapons/weapons.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {

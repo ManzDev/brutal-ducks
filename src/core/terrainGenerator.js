@@ -1,5 +1,5 @@
 // Genera el perfil del terreno con suma de senos y suavizado.
-import { COLS, H } from './config.js';
+import { COLS, H } from '../config.js';
 
 export function generateHeightmap(cols = COLS, height = H) {
   const phase = Array.from({ length: 5 }, () => Math.random() * Math.PI * 2);

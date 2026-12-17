@@ -1,6 +1,6 @@
 // Bate de béisbol: cuerpo a cuerpo, lanza al pato adyacente en la dirección apuntada.
-import { PLAYER } from './config.js';
-import { beginKnockback } from './knockback.js';
+import { PLAYER } from '../config.js';
+import { beginKnockback } from '../duck/knockback.js';
 import { getWeaponSprite } from './weaponSprites.js';
 
 const REACH = PLAYER.width + 12;

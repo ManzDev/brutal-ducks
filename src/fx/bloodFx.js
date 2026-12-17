@@ -1,5 +1,5 @@
 // Sangre pixel art: gotas rojas de 4 px que saltan, caen y se quedan en el suelo.
-import { CELL, GRAVITY, COLS, ROWS } from './config.js';
+import { CELL, GRAVITY, COLS, ROWS } from '../config.js';
 
 const COLORS = [0xc62828, 0xe23b3b, 0x9e1c1c];
 const FLIGHT_MS = 2200;

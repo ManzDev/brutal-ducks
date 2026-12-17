@@ -1,6 +1,6 @@
 // Leyenda de teclas en un panel vertical a la izquierda.
-import { H } from './config.js';
-import { textStyle, BODY, FONT_BODY } from './theme.js';
+import { H } from '../config.js';
+import { textStyle, BODY, FONT_BODY } from '../theme.js';
 
 const LINES = [
   ['< >', 'mover'],

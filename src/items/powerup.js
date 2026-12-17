@@ -1,7 +1,7 @@
 // Powerups: caen del cielo al cambiar de turno y se recogen al tocarlos.
-import { GRAVITY, H, PLAYER, W, WEAPON } from './config.js';
-import { textStyle, BODY, FONT_BODY } from './theme.js';
-import { limitedWeapons } from './weapons.js';
+import { GRAVITY, H, PLAYER, W, WEAPON } from '../config.js';
+import { textStyle, BODY, FONT_BODY } from '../theme.js';
+import { limitedWeapons } from '../weapons/weapons.js';
 import { drawPowerup, POWERUP_HALF_W, POWERUP_HALF_H } from './powerupSprites.js';
 
 const CELL = 4;
