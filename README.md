@@ -3,7 +3,15 @@
 Juego de artillería por turnos inspirado en Worms, hecho con **Phaser 4** y JavaScript (ESM).
 Los personajes son patitos pixel art con bandana de equipo y pueden volver como zombis.
 
+![Brutal Ducks](brutal-ducks.png)
+
 Especificación completa del juego: [`docs/GAME.md`](docs/GAME.md).
+
+Desarrollado en directo por [ManzDev](https://manz.dev/), utilizando Phaser 4, OpenCode y DeepSeek 4.1 (vía [NaN](https://cloud.nan.builders/r/01QNY1G6)):
+
+- [Directo 1: Core del juego](https://youtube.com/live/9Z1EcE1aUo4)
+- [Directo 2: Personajes y música](https://youtube.com/live/2T5L8OmyK6s)
+- [Directo 3: Armas y powerups](https://youtube.com/live/wjrqGB5PnvM)
 
 ## Ejecutar
 
@@ -30,42 +38,14 @@ Abre la URL que muestre Vite.
 | H | Mostrar / ocultar la leyenda de teclas |
 | R | Reiniciar al terminar la partida |
 
-## Reglas
+## Detalles
 
-- Dos equipos (rojo y azul) con 3 patos cada uno; sus nombres se sortean al azar en cada partida de una bolsa de 50 científicos con juegos de palabras de pato.
-- Turnos alternos: rojo 1 → azul 1 → rojo 2 → azul 2 → rojo 3 → azul 3.
-- Cada pato empieza con 100% de vida.
-- Cada equipo tiene munición propia por arma: Lanzamigas (bazooka), Bate de béisbol y Gallina son infinitos, Granada (verde) tiene 3 usos y Granada frag. (roja) tiene 1 uso. Las granadas se lanzan, rebotan en el terreno y explotan tras una mecha de 1,6 s; la de fragmentación libera 6 fragmentos que vuelven a explotar con menos fuerza. El Bate es cuerpo a cuerpo: colócate junto a otro pato, apunta el ángulo y lánzalo con potencia fija; quita 8% de vida y añade daño extra si el pato cae desde muy alto. La Gallina aparece mirando hacia donde mira el pato, camina sola por el terreno, cambia de dirección ante obstáculos, salta con espacio, explota con doble espacio o a los 8 s y cacarea en 8 bits. El arma activa se muestra bajo el turno.
-- La explosión quita vida según la distancia al impacto y destruye terreno de forma permanente.
-- Al cambiar de turno hay un 35% de probabilidad de que caiga un powerup del cielo: caja de madera con un arma limitada (Granada o Granada frag., se revela al recogerla), caja de madera explosiva que daña al tocarla y hace perder el turno, o botiquín que cura 40% hasta 100% y da hasta 25% extra si ya estás al máximo.
-- Un pato que cae fuera de la zona visible muere. El pato lanzado por el Bate además puede salir por los lados de la pantalla y muere al hacerlo.
-- Al morir por un rival aparece un ángel pato que asciende; si muere por suicidio o fuego amigo, una llamarada lo consume y quedan sus huesitos carbonizados.
-- Una explosión cerca de una tumba tiene un 50% de probabilidad de revivir al pato como zombie por un único turno; al consumirlo explota en píxeles rojos.
-- El cielo cambia poco a poco entre día y noche: 60 s para anochecer y 60 s para amanecer, con sol, luna, nubes y luz volumétrica del sol.
-- Gana el equipo que deje al otro sin patos vivos.
-
-## Sonido
-
-Los efectos usan el sistema de audio de Phaser: `preload()` carga los WAV con `this.load.audio()` y se reproducen con `this.sound.play()` (`WebAudioSoundManager`). No hay WebAudio directo.
-
-Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, cacareo 8 bits (`cluck.wav`), caída y rebote de powerup (`powerup.wav`), recarga 8 bits al cambiar de arma (`reload.wav`), muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
-
-Música: dos pistas chiptune (`music-day.wav`, chill de 45,7 s; `music-night.wav`, misteriosa estilo cueva subterránea de 40 s) que se relevan según el ciclo de día y noche, sin solaparse.
-
-Cuando un pato elimina a un rival, se marca un baile de 1,2 a 1,8 segundos con una de las tres melodías de baile elegida al azar (`dance1.wav`, `dance2.wav`, `dance3.wav`).
-
-Se pueden regenerar con:
+Los sonidos o música se pueden regenerar con:
 
 ```bash
 node scripts/generate-sfx.mjs
 node scripts/generate-music.mjs
 ```
-
-## Fuente
-
-La interfaz usa **Jersey 10** y **Jersey 15** (Google Fonts, pixel art con acentos en español) desde `index.html`. `src/main.js` espera a que las fuentes estén listas antes de arrancar Phaser y `src/theme.js` centraliza tamaño, familia, color y contorno del texto.
-
-Cada familia solo se rasteriza nítida en múltiplos de su rejilla interna: Jersey 10 en `56/3 ≈ 18,6667 px` y Jersey 15 en `27 px`. El cuerpo del HUD usa Jersey 15 a 27 px; el turno usa Jersey 10 a `GRID * 2` (37,3333 px) y el título de victoria Jersey 10 a `GRID * 3` (56 px). El texto lleva un contorno negro tipo Monkey Island: Phaser dibuja el trazo y después el relleno, así que solo se ve la mitad exterior del trazo. El contorno mide 2 px en el cuerpo, 3 px en el turno y 4 px en el título.
 
 ## Estructura
 

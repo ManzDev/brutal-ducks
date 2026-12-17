@@ -23,6 +23,7 @@
   },
   "packageManager": "pnpm@12.28.0",
   "dependencies": {
+    "gh-pages": "^6.3.0",
     "phaser": "^4.3.0"
   },
   "devDependencies": {
