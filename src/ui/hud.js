@@ -100,6 +100,12 @@ export class Hud {
     this.powerBar.setVisible(false);
   }
 
+  setNapalm(zone, total) {
+    this.aimText.setText(`Napalm  ·  Zona ${zone + 1}/${total}  ·  < > zona  ·  ENTER lanzar`);
+    this.powerBg.setVisible(false);
+    this.powerBar.setVisible(false);
+  }
+
   showResult(title, color) {
     this.scene.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.45).setDepth(29);
     this.scene.add

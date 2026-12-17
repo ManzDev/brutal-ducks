@@ -9,6 +9,7 @@ import { Grenade } from '../weapons/grenade.js';
 import { spawnFragments } from '../weapons/fragments.js';
 import { findBatTarget, strikeWithBat } from '../weapons/bat.js';
 import { spawnChicken } from '../weapons/chicken.js';
+import { NapalmStrike } from '../weapons/napalm.js';
 import { POWERUP, maybeDropPowerup, showPickupText } from '../items/powerup.js';
 import { explode } from '../fx/explosion.js';
 import { SmokeTrail } from '../fx/smokeTrail.js';
@@ -42,6 +43,8 @@ export class GameScene extends Phaser.Scene {
     this.batTarget = null;
     this.chicken = null;
     this.chickenLastHop = -Infinity;
+    this.napalm = null;
+    this.napalmZone = 3;
     this.powerups = [];
     this.sfx = new Sfx(this);
     this.sky = drawSky(this);
@@ -90,6 +93,7 @@ export class GameScene extends Phaser.Scene {
     this.hud.setTurn(player);
     this.syncWeaponHud();
     if (weapon.type === 'chicken') this.hud.setChicken(weapon.timeout);
+    else if (weapon.type === 'napalm') this.hud.setNapalm(this.napalmZone, weapon.zones);
     else this.hud.setAim(this.aim.angle, this.aim.power);
     if (!instantZombie) this.sfx.turn();
   }
@@ -155,6 +159,7 @@ export class GameScene extends Phaser.Scene {
     } else if (this.state === 'firing') {
       this.turnTimer.hide();
       this.updateChicken(delta);
+      if (this.napalm) this.napalm.update(delta);
       if (this.projectile) this.projectile.update(delta);
       this.fragments = this.fragments.filter((fragment) => {
         fragment.update(delta);
@@ -264,7 +269,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    const input = {
+    let input = {
       left: keys.LEFT.isDown,
       right: keys.RIGHT.isDown,
       up: keys.UP.isDown,
@@ -283,10 +288,23 @@ export class GameScene extends Phaser.Scene {
     }
 
     const weapon = getWeapon(this.active.team.weaponId);
+    if (weapon.type === 'napalm') {
+      if (Phaser.Input.Keyboard.JustDown(keys.LEFT)) {
+        this.napalmZone = (this.napalmZone + weapon.zones - 1) % weapon.zones;
+      }
+      if (Phaser.Input.Keyboard.JustDown(keys.RIGHT)) {
+        this.napalmZone = (this.napalmZone + 1) % weapon.zones;
+      }
+      input = { ...input, left: false, right: false, up: false, down: false, powerUp: false, powerDown: false };
+    }
+
     this.active.update(true, input);
     if (weapon.type === 'chicken') {
       this.aim.clear();
       this.hud.setChicken(weapon.timeout);
+    } else if (weapon.type === 'napalm') {
+      this.hud.setNapalm(this.napalmZone, weapon.zones);
+      this.aim.draw(this.active, weapon, null, this.fullTrajectory, this.napalmZone);
     } else {
       this.aim.update(input, dt, weapon);
       this.hud.setAim(this.aim.angle, this.aim.power);
@@ -340,6 +358,27 @@ export class GameScene extends Phaser.Scene {
           this.onImpact(x, y);
         },
         () => this.sfx.cluck(),
+      );
+      return;
+    }
+
+    if (weapon.type === 'napalm') {
+      this.projectile = null;
+      this.napalm = new NapalmStrike(
+        this,
+        this.terrain,
+        this.players,
+        this.napalmZone,
+        weapon,
+        this.active,
+        {
+          onBombImpact: (x, y) => this.onNapalmImpact(x, y, weapon),
+          onFireDamage: (killed) => this.onNapalmFireDamage(killed),
+          onDone: () => {
+            this.napalm = null;
+            this.time.delayedCall(900, () => this.afterAction());
+          },
+        },
       );
       return;
     }
@@ -425,6 +464,30 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.time.delayedCall(900, () => this.afterAction());
+  }
+
+  onNapalmImpact(x, y, weapon) {
+    const killed = explode(
+      this,
+      this.terrain,
+      this.players,
+      x,
+      y,
+      this.attacker,
+      weapon.bombRadius,
+      zombieDamage(this.attacker, weapon.bombDamage),
+    );
+    if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
+      this.sfx.dance();
+    }
+    this.hud.refreshTeams();
+  }
+
+  onNapalmFireDamage(killed) {
+    if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
+      this.sfx.dance();
+    }
+    this.hud.refreshTeams();
   }
 
   onFragmentImpact(x, y, config) {

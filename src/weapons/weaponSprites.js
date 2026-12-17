@@ -47,6 +47,17 @@ const CHICKEN = [
   '...OO.OO..',
 ];
 
+// Napalm: avión con llamas para el icono del HUD.
+const NAPALM = [
+  '.....KKKK...',
+  '....KLLLLK..',
+  '.KKKGGGGGGK.',
+  'KGGGGGWWGGG.',
+  '.KKKGGGGGGK.',
+  '....KRRK....',
+  '.....RR.....',
+];
+
 const SPRITES = {
   bazooka: {
     map: BAZOOKA,
@@ -95,6 +106,16 @@ const SPRITES = {
       W: 0xffffff,
       R: 0xd83a2e,
       O: 0xf2a531,
+    },
+  },
+  napalm: {
+    map: NAPALM,
+    palette: {
+      K: 0x242424,
+      G: 0x5c6e57,
+      L: 0xa8b58c,
+      W: 0x8bd4e8,
+      R: 0xf0542a,
     },
   },
 };

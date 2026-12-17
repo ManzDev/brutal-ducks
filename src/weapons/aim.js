@@ -47,10 +47,15 @@ export class Aim {
     };
   }
 
-  draw(player, weapon = null, target = null, fullTrajectory = true) {
+  draw(player, weapon = null, target = null, fullTrajectory = true, zone = 0) {
     const g = this.graphics;
     g.clear();
     if (!player) return;
+
+    if (weapon?.type === 'napalm') {
+      this.drawZone(weapon, zone);
+      return;
+    }
 
     const muzzle = player.muzzle();
     const melee = weapon?.type === 'melee';
@@ -93,6 +98,23 @@ export class Aim {
       muzzle.x + Math.cos(radians) * 18 * player.facing,
       muzzle.y - Math.sin(radians) * 18,
     );
+  }
+
+  drawZone(weapon, zoneIndex) {
+    const g = this.graphics;
+    const width = W / weapon.zones;
+    const left = zoneIndex * width;
+    const right = left + width;
+
+    g.fillStyle(0xff6a2a, 0.16);
+    g.fillRect(left, 0, width, H);
+    g.fillStyle(0xffb33c, 0.9);
+    for (let y = 0; y < H; y += 16) {
+      g.fillRect(left, y, 4, 8);
+      g.fillRect(right - 4, y, 4, 8);
+    }
+    g.fillRect(left, 0, width, 4);
+    g.fillRect(left, H - 4, width, 4);
   }
 
   clear() {

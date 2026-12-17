@@ -56,6 +56,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - **Mover**: izquierda y derecha a 110 px/s, sin atravesar paredes de más de 14 px de alto, tampoco en pleno salto o caída. El pato queda confinado entre los bordes visibles.
 - **Saltar**: espacio, impulso vertical de 340 px/s; solo si está apoyado. Cada pato puede saltar un número aleatorio de veces por turno (entre 1 y 4); al agotar los saltos no puede volver a saltar hasta su siguiente turno y, si lo intenta, aparece un texto flotante «¡Sin saltos!».
 - **Apuntar**: ángulo de -90° a +90° a 70°/s; potencia de 0% a 100% a 55%/s. Valores iniciales: 45° y 55%. Con el Bate la potencia es fija al 60% y W/S no la modifican. Con la Gallina el ángulo y la potencia no se usan; solo importa la dirección a la que mira el pato activo.
+- **Napalm**: el ancho de pantalla se divide en 8 zonas verticales. Con las flechas ← → se elige la zona (resaltada con una franja naranja tramada) y el pato no se mueve; Enter lanza el ataque aéreo sobre esa zona.
 - **Previsualización**: la trayectoria simulada usa puntos de 4 px y la caña de 4 px en la boca del bazooka (línea de ángulo) siempre se dibuja. Por defecto el modo es corto: solo se dibujan los 4 primeros puntos con alfa decreciente (0,9 / 0,7 / 0,5 / 0,3). **T** alterna entre modo corto y trayectoria completa. Con el Bate, la parábola sale del pato adyacente si lo hay. Con la Gallina no se dibuja trayectoria.
 - **Disparar**: Enter. La velocidad inicial va de 150 a 1150 px/s según la potencia; la gravedad es 900 px/s². Con el Lanzamigas, el pato recibe un retroceso horizontal proporcional a la potencia (de 12 a 72 px/s, es decir, unos 2 px al 0%, unos 7 px al 50% y unos 12 px al 100%) que se amortigua suavemente hacia atrás. Con el Bate, golpea al pato adyacente y lo lanza a 650 px/s en el ángulo apuntado. Con la Gallina, aparece delante del pato activo en la dirección en la que mira y empieza a caminar.
 - **Cambiar arma**: Q rota entre las armas disponibles con munición del equipo activo.
@@ -70,9 +71,10 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
   - **Granada frag.** (fragmentación): granada roja con 1 uso por equipo, radio 70 px y daño máximo 30, con las mismas características de lanzamiento que la Granada. Al explotar libera 6 fragmentos rojos en abanico que rebotan, explotan a los 0,55 s con radio 34 px y daño máximo 10 cada uno.
   - **Bate de béisbol**: arma cuerpo a cuerpo con munición infinita, potencia fija del 60%, velocidad de lanzamiento de 650 px/s y 10 de daño directo. El pato activo debe estar de lado junto a otro pato vivo y mirándolo; al golpear, el objetivo sale despedido en el ángulo apuntado con gravedad de 900 px/s² y desliza al aterrizar. Si sale por los lados o por abajo de la pantalla, muere. Si cae desde una altura muy alta (más de 150 px desde el punto más alto del vuelo hasta el primer aterrizaje), recibe daño extra de `min(20, max(1, round((caída - 150) / 28)))`. Si no hay nadie al lado, el golpe falla y el turno acaba.
   - **Gallina**: arma caminante con munición infinita y explosión de radio 58 px y daño máximo 30. Aparece delante del pato activo mirando hacia donde él mira, camina a 125 px/s por el terreno, salta con espacio, explota con doble pulsación rápida de espacio o a los 8 s de timeout, y cacarea de vez en cuando.
-- Cada equipo tiene su propia munición por arma. Se gasta un uso al disparar (impacte o no); el Lanzamigas, el Bate y la Gallina son infinitos, la Granada empieza con 3 y la Granada frag. con 1.
+  - **Napalm**: ataque aéreo con 1 uso por equipo. Un avión cruza la zona elegida y suelta 5 bombas; cada bomba explota al tocar el terreno con radio 26 px y daño máximo 14 y deja fuego en el suelo de radio 46 px durante 4 s. El fuego da 5 de daño cada 0,5 s a cualquier pato vivo que esté dentro, sea del mismo equipo o no.
+- Cada equipo tiene su propia munición por arma. Se gasta un uso al disparar (impacte o no); el Lanzamigas, el Bate y la Gallina son infinitos, la Granada empieza con 3 y la Granada frag. y el Napalm con 1.
 - Al agotarse el arma seleccionada se cambia automáticamente a la primera disponible con munición; las armas sin munición no entran en la rotación.
-- Cada arma tiene un sprite pixel art de celdas de 4 px en `src/weapons/weaponSprites.js`. El Lanzamigas mide 20x9 celdas (80x36 px): tubo verde oliva con brillo y sombra, culata de madera, mira superior, empuñadura y boca metálica acampanada. La Granada mide 7x8 celdas (28x32 px) y es verde con brillo y mecha metálica; la Granada frag. usa el mismo mapa en rojo. El Bate mide 16x5 celdas (64x20 px), con mango fino y barril grueso de madera. La Gallina mide 10x8 celdas (40x32 px): cuerpo blanco, cresta roja, ojo oscuro, pico y patas naranjas. El HUD muestra el icono, el nombre y la munición del arma del pato activo justo debajo de "Turno de …", sobre un panel oscuro semitransparente.
+- Cada arma tiene un sprite pixel art de celdas de 4 px en `src/weapons/weaponSprites.js`. El Lanzamigas mide 20x9 celdas (80x36 px): tubo verde oliva con brillo y sombra, culata de madera, mira superior, empuñadura y boca metálica acampanada. La Granada mide 7x8 celdas (28x32 px) y es verde con brillo y mecha metálica; la Granada frag. usa el mismo mapa en rojo. El Bate mide 16x5 celdas (64x20 px), con mango fino y barril grueso de madera. La Gallina mide 10x8 celdas (40x32 px): cuerpo blanco, cresta roja, ojo oscuro, pico y patas naranjas. El Napalm mide 12x7 celdas (48x28 px): avión verde grisáceo con cabina azul y llamas naranjas. El HUD muestra el icono, el nombre y la munición del arma del pato activo justo debajo de "Turno de …", sobre un panel oscuro semitransparente.
 
 ## Proyectil e impacto
 
@@ -86,12 +88,13 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - El impacto destruye terreno, lanza escombros, reproduce el efecto pixel art de 900 ms (núcleo, fuego, humo, chispas y escombros tramados), sacude la cámara y suena.
 - **Bate**: el objetivo se elige entre patos vivos a 32 px o menos en la dirección a la que mira el atacante y con diferencia vertical menor de 22 px. El golpe muestra un bate pixel art que gira desde el pato atacante, suena el impacto y aplica 10 de daño con sangre. El lanzado usa física Arcade con gravedad, se frena contra paredes y otros patos, y al tocar suelo por primera vez aplica el daño de caída si procede; después desliza perdiendo velocidad hasta detenerse. A diferencia de un pato normal, el lanzado no queda confinado a los bordes: si su cuerpo sale por izquierda, derecha o abajo, muere y suena el mismo silbido descendente de caída (`away.wav`) que cuando un proyectil sale de pantalla. El turno espera a que el objetivo aterrice o caiga fuera de pantalla, más 900 ms. Si las heridas del bate, la caída o salir de la pantalla lo matan, la baja cuenta como del atacante para el ángel y el baile.
 - **Gallina**: se simula en subpasos de 240 Hz. Caminando sigue la superficie del terreno y sube escalones de hasta 12 px; si encuentra una pared más alta, el borde del mapa u otro pato vivo, invierte la dirección. Si el suelo cae más de 16 px o desaparece, camina hacia el hueco y cae con gravedad de 900 px/s² hasta aterrizar o salir por abajo (en ese caso desaparece sin explotar y el turno acaba como un fallo). Con espacio da un salto de 250 px/s de impulso vertical solo si está apoyada; una segunda pulsación en 300 ms o menos hace que explote al momento, con explosión de radio 58 px y daño máximo 30, con los mismos escombros y sonido que el Lanzamigas. Si pasan 8 s sin explotar, explota sola. Cacarea cada 1,2–2,6 s con un sonido 8 bits (`cluck.wav`). El HUD inferior muestra el tiempo restante y la ayuda de espacio mientras está activa.
+- **Napalm**: el avión entra por el lado más cercano a la zona elegida a 520 px/s y suelta 5 bombas pixel art repartidas por la zona, que caen con gravedad de 900 px/s² en subpasos de 240 Hz. Al tocar el terreno cada bomba explota con radio 26 px y daño máximo 14, destruye terreno y lanza escombros, y crea una zona de fuego de radio 46 px durante 4 s. Cada 0,5 s el fuego aplica 5 de daño a todos los patos vivos que estén dentro (aliados incluidos, sin distinguir equipo) y el atacante recibe el crédito de las bajas. Las llamas son celdas de 4 px que siguen la superficie del terreno, parpadean y se consumen con dithering hasta desaparecer. El turno espera a que el avión salga, caigan todas las bombas y se apague el fuego, más 900 ms. El HUD inferior muestra la zona seleccionada y la ayuda de flechas mientras el Napalm está activo.
 
 ## Powerups
 
 - Al pasar de un turno a otro (tras resolver una acción y antes de empezar el siguiente turno, nunca en el primer turno de la partida) hay un **35%** de probabilidad de que caiga un powerup desde el cielo. Cae desde `y = -40` en una columna con terreno, con gravedad de 900 px/s² y sin velocidad horizontal; al tocar la superficie rebota con restitución 0,35 mientras el golpe supere 90 px/s y suena un golpecito de madera (`powerup.wav`) en cada rebote. Después se queda apoyado hasta que un pato vivo lo toca. Si el terreno bajo él se destruye, vuelve a caer; si sale por abajo, desaparece.
 - Tipos (equiprobables):
-  - **Caja de madera con arma limitada**: contiene al azar una Granada o una Granada frag., pero no se revela hasta recogerla. Al tocarla, el equipo del pato suma la munición por defecto del arma (3 para Granada, 1 para Granada frag.) y aparece un texto flotante con el nombre. Si el arma estaba agotada, vuelve a entrar en la rotación de Q.
+  - **Caja de madera con arma limitada**: contiene al azar una Granada, una Granada frag. o un Napalm, pero no se revela hasta recogerla. Al tocarla, el equipo del pato suma la munición por defecto del arma (3 para Granada, 1 para Granada frag. y 1 para Napalm) y aparece un texto flotante con el nombre. Si el arma estaba agotada, vuelve a entrar en la rotación de Q.
   - **Caja de madera con explosivo**: al tocarla, explota en la posición del pato con radio 58 px y daño máximo 35, igual que una explosión del Lanzamigas: destruye terreno, lanza escombros, sacude la cámara y aplica daño por distancia a todos los patos dentro del radio. No tiene atacante, así que las bajas cuentan como fuego propio. Al explotar se pierde el turno en curso: si estaba en fase de apuntado se esperan 900 ms y se pasa al siguiente pato aunque el atacante sobreviva; si ocurre durante una acción en curso, el turno termina cuando esta se resuelve.
   - **Botiquín**: si el pato está por debajo del 100%, recupera 40 puntos de vida sin pasar de 100. Si ya está al 100% o más, gana 25 puntos extra hasta un máximo de 125. El panel de equipo muestra el porcentaje real y la barra sobre el pato añade celdas doradas para la vida extra.
 - Las cajas de arma y explosivo comparten el mismo sprite de caja de madera de 8x8 celdas (32x32 px) con una marca amarilla; el botiquín es blanco con cruz roja, también de 8x8 celdas. Los powerups se dibujan con celdas de 4 px y muestran un texto flotante al recogerse.
@@ -112,7 +115,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Un pato solo puede revivir una vez: al revivir queda marcado y, si muere después, su tumba ya no revive.
 - El zombie usa un sprite pixel art propio de 6x6 celdas de 4 px: piel verde, ojo rojo, pico y patas naranjas y la bandana de su equipo, con la misma animación idle y contorno.
 - Al revivir con 100% de vida recibe un turno inmediato: primero dispara (o pasa/suicida) y después el turno continúa por donde iba el orden normal. No consume el puntero de turnos de su equipo. Al consumir ese turno explosiona en 44 píxeles rojos de 4 px con gravedad que caen y quedan esparcidos por el suelo; muere definitivamente y no deja tumba.
-- Los disparos de un zombie hacen un 50% más de daño que los de un pato normal (Lanzamigas 53, Granada 60, Granada frag. 45 + 15 por fragmento, Bate 15 directo, Gallina 45).
+- Los disparos de un zombie hacen un 50% más de daño que los de un pato normal (Lanzamigas 53, Granada 60, Granada frag. 45 + 15 por fragmento, Bate 15 directo, Gallina 45, Napalm 21 por bomba + 8 por tick de fuego).
 - En el HUD su nombre lleva el sufijo `Z` mientras está vivo como zombie.
 
 ## Celebración de baja
@@ -136,7 +139,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Presentación pixel art
 
-- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, luna, patos, zombis, gallina, powerups, barras, iconos de armas, proyectil, explosión, tumbas y escombros.
+- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, luna, patos, zombis, gallina, napalm (avión, bombas y fuego), powerups, barras, iconos de armas, proyectil, explosión, tumbas y escombros.
 - Dithering ordenado Bayer 4x4 para transiciones, humo, disoluciones y bordes.
 - Tipografía **Jersey 10** y **Jersey 15** (Google Fonts). Solo se rasterizan nítidas en múltiplos de su rejilla: 56/3 px para Jersey 10 y 27 px para Jersey 15.
   - Cuerpo del HUD: Jersey 15 a 27 px.
@@ -163,7 +166,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 | Tecla | Acción |
 | --- | --- |
-| ← → | Mover al pato activo |
+| ← → | Mover al pato activo (con Napalm: elegir zona de bombardeo) |
 | Espacio | Saltar (con la Gallina: saltito; doble pulsación rápida: explotar) |
 | ↑ ↓ | Ajustar ángulo (-90° a 90°) |
 | W S | Ajustar potencia (0% a 100%) |
@@ -211,10 +214,12 @@ src/
     fragments.js      Fragmentos de la granada de fragmentación
     bat.js            Bate: objetivo adyacente, golpe y animación de swing
     chicken.js        Gallina caminante, salto, obstáculos, cacareo y timeout
+    napalm.js         Ataque aéreo Napalm, avión, bombas y fuego
   fx/
     explosion.js      Destrucción, daño y escombros
     blastFx.js        Efecto visual de la explosión
     smokeTrail.js     Estela de humo pixel art del Lanzamigas
+    napalmFire.js     Llamas pixel art del Napalm que siguen el terreno
     debris.js         Escombros de hierba y tierra
     bloodFx.js        Gotas rojas al recibir daño y explosión roja del zombie
     burnFx.js         Cremación, huesitos y caída al suelo

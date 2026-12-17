@@ -72,6 +72,23 @@ export const WEAPONS = [
     cluckMin: 1.2,
     cluckMax: 2.6,
   },
+  {
+    id: 'napalm',
+    name: 'Napalm',
+    type: 'napalm',
+    ammo: 1,
+    zones: 8,
+    bombCount: 5,
+    planeSpeed: 520,
+    planeY: 72,
+    bombFallSpeed: 60,
+    bombRadius: 26,
+    bombDamage: 14,
+    fireRadius: 46,
+    fireDuration: 4,
+    fireTick: 0.5,
+    fireDamage: 5,
+  },
 ];
 
 export function initTeamWeapons(team) {

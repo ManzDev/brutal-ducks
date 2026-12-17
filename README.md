@@ -26,7 +26,7 @@ Abre la URL que muestre Vite.
 
 | Tecla | Acción |
 | --- | --- |
-| ← → | Mover al pato activo |
+| ← → | Mover al pato activo (con Napalm: elegir zona de bombardeo) |
 | Espacio | Saltar (1–4 saltos aleatorios por turno; con la Gallina: saltito; doble pulsación rápida: explotar) |
 | ↑ ↓ | Ajustar ángulo (-90° a 90°) |
 | W S | Ajustar potencia (0% a 100%; con el Bate es fija) |
@@ -84,10 +84,12 @@ src/
     fragments.js     Fragmentos de la granada de fragmentación
     bat.js           Bate cuerpo a cuerpo y animación de golpe
     chicken.js       Gallina caminante, salto, obstáculos y timeout
+    napalm.js        Ataque aéreo Napalm, avión, bombas y fuego
   fx/
     explosion.js     Daño y destrucción por explosión
     blastFx.js       Efecto visual de la explosión
     smokeTrail.js    Estela de humo pixel art del Lanzamigas
+    napalmFire.js    Llamas pixel art del Napalm que siguen el terreno
     debris.js        Escombros de hierba y tierra al impactar
     bloodFx.js       Gotas rojas al recibir daño y explosión roja del zombie
     burnFx.js        Cremación, huesitos y caída al suelo
