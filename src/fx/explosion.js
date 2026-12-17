@@ -37,6 +37,7 @@ export function explode(
     const wasAlive = player.alive;
     player.takeDamage(damage, false, attacker);
     if (wasAlive && !player.alive) killed.push(player);
+    else shovePlayer(player, player.x - x, distance, radius);
     damaged = true;
   }
 
@@ -49,4 +50,13 @@ export function explode(
   if (damaged) scene.sfx?.hit();
   scene.cameras.main.shake(180, 0.009);
   return killed;
+}
+
+// Empuje lateral opcional: más probable y fuerte cuanto más cerca del centro.
+function shovePlayer(player, dx, distance, radius) {
+  const proximity = 1 - distance / radius;
+  if (proximity <= 0 || Math.random() >= proximity * 0.8) return;
+  const dir = Math.sign(dx) || (Math.random() < 0.5 ? -1 : 1);
+  const speed = 18 + 30 * proximity;
+  player.applyImpulse(dir * speed);
 }

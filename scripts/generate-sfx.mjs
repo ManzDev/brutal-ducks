@@ -182,6 +182,38 @@ writeWav(
   }),
 );
 
+// Sonidito descendente de perder al agotarse el tiempo del turno.
+writeWav(
+  'timeout.wav',
+  render(0.5, (t) => {
+    const notes = [440, 349.23, 261.63];
+    const index = Math.min(2, Math.floor(t / 0.16));
+    const local = t - index * 0.16;
+    const phase = TAU * notes[index] * local;
+    const square = Math.sin(phase) >= 0 ? 1 : -1;
+    const triangle = Math.asin(Math.sin(phase)) * (2 / Math.PI);
+    return clip((square * 0.3 + triangle * 0.7) * decay(local, 6) * 0.5);
+  }),
+);
+
+// Pausa y reanudación: dos notas 8-bit, descendentes al pausar y ascendentes al volver.
+function writePauseTone(name, notes) {
+  writeWav(
+    name,
+    render(0.24, (t) => {
+      const index = Math.min(notes.length - 1, Math.floor(t / 0.1));
+      const local = t - index * 0.1;
+      const frequency = notes[index];
+      const square = Math.sin(TAU * frequency * t) >= 0 ? 1 : -1;
+      const triangle = Math.asin(Math.sin(TAU * frequency * t)) * (2 / Math.PI);
+      return clip((square * 0.35 + triangle * 0.65) * decay(local, 14) * 0.55);
+    }),
+  );
+}
+
+writePauseTone('pause.wav', [784, 523.25]);
+writePauseTone('unpause.wav', [523.25, 784]);
+
 writeWav(
   'tomb.wav',
   render(0.18, (t) => {

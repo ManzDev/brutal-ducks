@@ -19,11 +19,18 @@ export const COLORS = {
   blue: 0x3f7cff,
 };
 
+export const TURN = {
+  time: 50,
+  warning: 10,
+};
+
 export const PLAYER = {
   width: 20,
   height: 24,
   speed: 110,
   jump: 340,
+  jumpsMin: 1,
+  jumpsMax: 4,
   stepUp: 14,
   maxFall: 620,
 };

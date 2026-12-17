@@ -9,9 +9,12 @@ import { drawZombie } from './zombieSprite.js';
 import { bloodFx } from '../fx/bloodFx.js';
 import { angelFx, burnFx } from '../fx/deathFx.js';
 import { resetKnockback, updateKnockback } from './knockback.js';
+import { showPickupText } from '../items/powerup.js';
 
 const HALF_W = PLAYER.width / 2;
 const HALF_H = PLAYER.height / 2;
+const MAX_IMPULSE = 150;
+const IMPULSE_DAMP = 6;
 
 export class Player {
   constructor(scene, terrain, team, name, x) {
@@ -28,6 +31,8 @@ export class Player {
     this.idleMs = Math.random() * IDLE_CYCLE;
     this.idleFrame = -1;
     this.landTimer = 0;
+    this.impulseVx = 0;
+    this.jumpsLeft = 0;
     resetKnockback(this);
 
     const surface = terrain.surfaceY(x) ?? H - 120;
@@ -99,6 +104,17 @@ export class Player {
     this.drawSprite();
   }
 
+  // Reinicia los saltos disponibles al empezar un turno (entre 1 y 4).
+  resetJumps() {
+    this.jumpsLeft = Phaser.Math.Between(PLAYER.jumpsMin, PLAYER.jumpsMax);
+  }
+
+  // Impulso horizontal amortiguado: retroceso del arma o empuje de una explosión.
+  applyImpulse(vx) {
+    if (!this.alive) return;
+    this.impulseVx = Phaser.Math.Clamp(this.impulseVx + vx, -MAX_IMPULSE, MAX_IMPULSE);
+  }
+
   update(active, input) {
     if (!this.alive) {
       updateCorpse(this);
@@ -118,6 +134,9 @@ export class Player {
       return;
     }
 
+    const dt = (this.scene.game?.loop?.delta ?? 16) / 1000;
+    const impulse = this.impulseVx;
+    this.impulseVx = Math.abs(impulse) < 1 ? 0 : impulse * Math.exp(-IMPULSE_DAMP * dt);
     const wasGrounded = this.grounded;
     if (active) {
       const dir = (input.left ? -1 : 0) + (input.right ? 1 : 0);
@@ -127,15 +146,23 @@ export class Player {
       }
       this.body.setVelocityX(dir * PLAYER.speed);
       if (input.jump && this.grounded) {
-        this.body.setVelocityY(-PLAYER.jump);
-        this.grounded = false;
-        this.scene.sfx?.jump();
+        if (this.jumpsLeft > 0) {
+          this.body.setVelocityY(-PLAYER.jump);
+          this.grounded = false;
+          this.jumpsLeft -= 1;
+          this.scene.sfx?.jump();
+        } else {
+          showPickupText(this.scene, this.x, this.y, '¡Sin saltos!', '#ff6b5e');
+        }
       }
     } else {
       this.body.setVelocityX(0);
     }
 
+    // El impulso se aplica directamente a la posición para que el ajuste al suelo no lo borre.
+    if (impulse !== 0) this.go.x += impulse * dt;
     this.resolve();
+    if (impulse !== 0) this.syncBodyX();
     if (!wasGrounded && this.grounded) this.landTimer = 160;
     else this.landTimer = Math.max(0, this.landTimer - (this.scene.game?.loop?.delta ?? 16));
     if (this.landTimer > 0 && this.grounded) this.setIdleFrame(1);
@@ -151,6 +178,7 @@ export class Player {
     if (!this.launched && (this.go.x < minX || this.go.x > maxX)) {
       this.go.x = Phaser.Math.Clamp(this.go.x, minX, maxX);
       this.body.updateFromGameObject();
+      this.impulseVx = 0;
     }
     const feet = this.go.y + HALF_H;
     const wall = this.terrain.surfaceY(this.go.x);
@@ -160,6 +188,7 @@ export class Player {
       this.go.x = this.prevX;
       this.body.updateFromGameObject();
       if (this.launched) this.body.setVelocityX(0);
+      else this.impulseVx = 0;
     }
 
     const support = supportAt(this, players);
@@ -172,6 +201,7 @@ export class Player {
       this.go.x = this.prevX;
       this.body.updateFromGameObject();
       if (this.launched) this.body.setVelocityX(0);
+      else this.impulseVx = 0;
       this.snapToGround(supportAt(this, players));
     } else {
       this.snapToGround(support);
@@ -191,6 +221,16 @@ export class Player {
     this.body.updateFromGameObject();
     this.body.setVelocityY(0);
     this.grounded = true;
+  }
+
+  // Sincroniza la X del cuerpo tras un desplazamiento por impulso sin tocar la Y.
+  syncBodyX() {
+    const x = this.go.x - HALF_W;
+    const body = this.body;
+    body.position.x = x;
+    body.prev.x = x;
+    body.prevFrame.x = x;
+    body.updateCenter();
   }
 
   takeDamage(amount, instant = false, attacker = null) {

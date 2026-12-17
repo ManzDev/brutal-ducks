@@ -9,6 +9,8 @@ export const WEAPONS = [
     ammo: Infinity,
     radius: WEAPON.radius,
     maxDamage: 35,
+    recoilMin: 12,
+    recoilMax: 72,
   },
   {
     id: 'grenade',

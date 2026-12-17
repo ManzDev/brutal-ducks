@@ -14,6 +14,9 @@ const FILES = {
   dance2: 'dance2.wav',
   dance3: 'dance3.wav',
   turn: 'turn.wav',
+  timeout: 'timeout.wav',
+  pause: 'pause.wav',
+  unpause: 'unpause.wav',
   win: 'win.wav',
   musicDay: 'music-day.wav',
   musicNight: 'music-night.wav',
@@ -82,6 +85,18 @@ export class Sfx {
 
   turn() {
     this.play('turn', { volume: this.volume * 0.45 });
+  }
+
+  timeout() {
+    this.play('timeout', { volume: this.volume * 0.6 });
+  }
+
+  pause() {
+    this.play('pause', { volume: this.volume * 0.55 });
+  }
+
+  unpause() {
+    this.play('unpause', { volume: this.volume * 0.55 });
   }
 
   dance() {

@@ -27,7 +27,7 @@ Abre la URL que muestre Vite.
 | Tecla | Acción |
 | --- | --- |
 | ← → | Mover al pato activo |
-| Espacio | Saltar (con la Gallina: saltito; doble pulsación rápida: explotar) |
+| Espacio | Saltar (1–4 saltos aleatorios por turno; con la Gallina: saltito; doble pulsación rápida: explotar) |
 | ↑ ↓ | Ajustar ángulo (-90° a 90°) |
 | W S | Ajustar potencia (0% a 100%; con el Bate es fija) |
 | Enter | Disparar el arma seleccionada |
@@ -35,11 +35,14 @@ Abre la URL que muestre Vite.
 | K | Suicidarse (el pato activo muere y daña 15 a patos pegados o encima) |
 | I | Saltar el turno y pasar al equipo contrario |
 | M | Silenciar / activar sonido |
+| P | Pausar / reanudar la partida |
 | T | Alternar trayectoria corta / completa |
 | H | Mostrar / ocultar la leyenda de teclas |
 | R | Reiniciar al terminar la partida |
 
 ## Detalles
+
+Cada turno dura un máximo de 50 segundos; el contador aparece encima del pato activo durante los últimos 10 segundos y, al agotarse, el turno pasa automáticamente al siguiente.
 
 Los sonidos o música se pueden regenerar con:
 
@@ -101,6 +104,8 @@ src/
     controls.js      Panel vertical con la leyenda de teclas
     teamPanel.js     Panel de equipo con barras de vida
     hud.js           Interfaz de la partida
+    turnTimer.js     Contador de tiempo restante del turno
+    pauseOverlay.js  Aviso de pausa
     gameOver.js      Fin de partida
   audio/
     sfx.js           Carga y reproducción de sonidos

@@ -13,6 +13,8 @@ import { POWERUP, maybeDropPowerup, showPickupText } from '../items/powerup.js';
 import { explode } from '../fx/explosion.js';
 import { SmokeTrail } from '../fx/smokeTrail.js';
 import { Hud } from '../ui/hud.js';
+import { TurnTimer } from '../ui/turnTimer.js';
+import { PauseOverlay } from '../ui/pauseOverlay.js';
 import { Sfx, loadSfx } from '../audio/sfx.js';
 import { drawSky } from '../world/sky.js';
 import { finishGame } from '../ui/gameOver.js';
@@ -33,6 +35,8 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     this.state = 'aiming';
+    this.paused = false;
+    this.time.paused = false;
     this.projectile = null;
     this.fragments = [];
     this.batTarget = null;
@@ -53,7 +57,9 @@ export class GameScene extends Phaser.Scene {
     this.aim = new Aim(this, this.terrain);
     this.fullTrajectory = false;
     this.hud = new Hud(this, this.teams);
-    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I,Q,T');
+    this.turnTimer = new TurnTimer(this);
+    this.pauseOverlay = new PauseOverlay(this);
+    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I,Q,T,P');
 
     this.beginTurn();
   }
@@ -75,6 +81,8 @@ export class GameScene extends Phaser.Scene {
   startTurn(player, instantZombie) {
     this.active = player;
     this.state = 'aiming';
+    player.resetJumps();
+    this.turnTimer.reset();
     const weapon = getWeapon(player.team.weaponId);
     this.aim.reset(weapon);
     this.aim.clear();
@@ -92,7 +100,29 @@ export class GameScene extends Phaser.Scene {
     this.hud.setWeapon(weapon, team.ammo[weapon.id]);
   }
 
+  togglePause() {
+    if (this.state === 'gameover') return;
+    this.paused = !this.paused;
+    this.pauseOverlay.setVisible(this.paused);
+    if (this.paused) {
+      this.physics.pause();
+      this.tweens.pauseAll();
+      this.time.paused = true;
+      this.sound.pauseAll();
+      this.sfx.pause();
+    } else {
+      this.physics.resume();
+      this.tweens.resumeAll();
+      this.time.paused = false;
+      this.sound.resumeAll();
+      this.sfx.unpause();
+    }
+  }
+
   update(time, delta) {
+    if (Phaser.Input.Keyboard.JustDown(this.keys.P)) this.togglePause();
+    if (this.paused) return;
+
     const dt = delta / 1000;
     this.sky.update(delta);
     this.smokeTrail.update(delta);
@@ -116,8 +146,14 @@ export class GameScene extends Phaser.Scene {
     this.updatePowerups(delta);
 
     if (this.state === 'aiming') {
+      this.turnTimer.update(delta, this.active);
+      if (this.turnTimer.remaining <= 0) {
+        this.onTurnTimeout();
+        return;
+      }
       this.updateAiming(dt);
     } else if (this.state === 'firing') {
+      this.turnTimer.hide();
       this.updateChicken(delta);
       if (this.projectile) this.projectile.update(delta);
       this.fragments = this.fragments.filter((fragment) => {
@@ -309,6 +345,11 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.sfx.shot();
+    if (weapon.recoilMin != null) {
+      const t = this.aim.power / 100;
+      const recoil = weapon.recoilMin + t * (weapon.recoilMax - weapon.recoilMin);
+      this.active.applyImpulse(-this.active.facing * recoil);
+    }
     const muzzle = this.active.muzzle();
     const velocity = this.aim.velocity(this.active, weapon);
 
@@ -339,6 +380,13 @@ export class GameScene extends Phaser.Scene {
       (x, y) => this.onImpact(x, y),
       () => this.onMiss(),
     );
+  }
+
+  onTurnTimeout() {
+    this.aim.clear();
+    this.turnTimer.hide();
+    this.sfx.timeout();
+    this.afterAction();
   }
 
   onMiss() {

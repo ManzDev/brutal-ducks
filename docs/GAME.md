@@ -49,14 +49,15 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Orden estrictamente alterno entre equipos: rojo 1 → azul 1 → rojo 2 → azul 2 → rojo 3 → azul 3 → rojo 1…
 - Cada equipo mantiene un puntero circular propio; al llegar su turno rota entre sus patos **vivos**, saltando a los muertos.
 - El turno acaba cuando el proyectil impacta: se resuelve el daño, se espera 900 ms (para ver explosión y baile) y se pasa al siguiente pato. Con el Bate, el turno espera a que el pato lanzado se detenga o caiga fuera de pantalla. Con la Gallina, el turno sigue hasta que explota o cae fuera de pantalla.
+- Cada turno tiene un límite de **50 segundos** durante la fase de apuntado. Cuando quedan 10 segundos o menos, se muestra un contador pixel art encima de la barra de vida del pato activo. Si se agota el tiempo sin disparar, el turno termina, suena un tono descendente de tiempo agotado (`timeout.wav`) y se pasa al siguiente turno.
 
 ## Acciones durante el turno
 
 - **Mover**: izquierda y derecha a 110 px/s, sin atravesar paredes de más de 14 px de alto, tampoco en pleno salto o caída. El pato queda confinado entre los bordes visibles.
-- **Saltar**: espacio, impulso vertical de 340 px/s; solo si está apoyado.
+- **Saltar**: espacio, impulso vertical de 340 px/s; solo si está apoyado. Cada pato puede saltar un número aleatorio de veces por turno (entre 1 y 4); al agotar los saltos no puede volver a saltar hasta su siguiente turno y, si lo intenta, aparece un texto flotante «¡Sin saltos!».
 - **Apuntar**: ángulo de -90° a +90° a 70°/s; potencia de 0% a 100% a 55%/s. Valores iniciales: 45° y 55%. Con el Bate la potencia es fija al 60% y W/S no la modifican. Con la Gallina el ángulo y la potencia no se usan; solo importa la dirección a la que mira el pato activo.
 - **Previsualización**: la trayectoria simulada usa puntos de 4 px y la caña de 4 px en la boca del bazooka (línea de ángulo) siempre se dibuja. Por defecto el modo es corto: solo se dibujan los 4 primeros puntos con alfa decreciente (0,9 / 0,7 / 0,5 / 0,3). **T** alterna entre modo corto y trayectoria completa. Con el Bate, la parábola sale del pato adyacente si lo hay. Con la Gallina no se dibuja trayectoria.
-- **Disparar**: Enter. La velocidad inicial va de 150 a 1150 px/s según la potencia; la gravedad es 900 px/s². Con el Bate, golpea al pato adyacente y lo lanza a 650 px/s en el ángulo apuntado. Con la Gallina, aparece delante del pato activo en la dirección en la que mira y empieza a caminar.
+- **Disparar**: Enter. La velocidad inicial va de 150 a 1150 px/s según la potencia; la gravedad es 900 px/s². Con el Lanzamigas, el pato recibe un retroceso horizontal proporcional a la potencia (de 12 a 72 px/s, es decir, unos 2 px al 0%, unos 7 px al 50% y unos 12 px al 100%) que se amortigua suavemente hacia atrás. Con el Bate, golpea al pato adyacente y lo lanza a 650 px/s en el ángulo apuntado. Con la Gallina, aparece delante del pato activo en la dirección en la que mira y empieza a caminar.
 - **Cambiar arma**: Q rota entre las armas disponibles con munición del equipo activo.
 - **Suicidio**: K quita el 100% de vida al pato activo y termina el turno. Si hay otro pato vivo a 28 px o menos, o encima/debajo con solape horizontal, recibe 15 de daño.
 - **Pasar turno**: I salta el turno sin daño ni disparo y pasa al siguiente pato vivo del equipo contrario.
@@ -81,6 +82,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - **Granada**: se simula en subpasos de 240 Hz con gravedad de 900 px/s²; rebota en el terreno con restitución vertical 0,35 y pierde velocidad horizontal en cada bote (factor 0,55). No explosiona al tocar: mantiene una mecha de 2,8 s, con chispa parpadeante en el sprite pixel art de 5x6 celdas (20x24 px), verde o rojo según la variante, y al terminar explota una sola vez.
 - **Fragmentos**: la Granada frag. lanza 6 fragmentos rojos de 3x3 celdas (12x12 px) en abanico hacia arriba y los lados, con velocidad 240–420 px/s, gravedad y rebotes con restitución 0,35. Cada uno explota a los 0,55 s con radio 34 px y daño máximo 10 (`max(1, round(10 * (1 - distancia / 34)))`), más débil que la explosión principal. El turno no avanza hasta que terminan todos los fragmentos.
 - Explosión: cada arma usa su radio y daño máximo. Daño = `max(1, round(maxDamage * (1 - distancia / radio)))` para cada pato dentro del radio.
+- Empuje de explosión: si un pato sobrevive al impacto, la probabilidad de ser desplazado lateralmente es `0,8 * (1 - distancia / radio)` (del 80% en el centro a casi 0% en el borde). La dirección es la horizontal opuesta al punto de impacto (alejándose de él) y la velocidad va de 18 a 48 px/s según la cercanía, amortiguada suavemente (entre 3 y 8 px de desplazamiento).
 - El impacto destruye terreno, lanza escombros, reproduce el efecto pixel art de 900 ms (núcleo, fuego, humo, chispas y escombros tramados), sacude la cámara y suena.
 - **Bate**: el objetivo se elige entre patos vivos a 32 px o menos en la dirección a la que mira el atacante y con diferencia vertical menor de 22 px. El golpe muestra un bate pixel art que gira desde el pato atacante, suena el impacto y aplica 10 de daño con sangre. El lanzado usa física Arcade con gravedad, se frena contra paredes y otros patos, y al tocar suelo por primera vez aplica el daño de caída si procede; después desliza perdiendo velocidad hasta detenerse. A diferencia de un pato normal, el lanzado no queda confinado a los bordes: si su cuerpo sale por izquierda, derecha o abajo, muere y suena el mismo silbido descendente de caída (`away.wav`) que cuando un proyectil sale de pantalla. El turno espera a que el objetivo aterrice o caiga fuera de pantalla, más 900 ms. Si las heridas del bate, la caída o salir de la pantalla lo matan, la baja cuenta como del atacante para el ángel y el baile.
 - **Gallina**: se simula en subpasos de 240 Hz. Caminando sigue la superficie del terreno y sube escalones de hasta 12 px; si encuentra una pared más alta, el borde del mapa u otro pato vivo, invierte la dirección. Si el suelo cae más de 16 px o desaparece, camina hacia el hueco y cae con gravedad de 900 px/s² hasta aterrizar o salir por abajo (en ese caso desaparece sin explotar y el turno acaba como un fallo). Con espacio da un salto de 250 px/s de impulso vertical solo si está apoyada; una segunda pulsación en 300 ms o menos hace que explote al momento, con explosión de radio 58 px y daño máximo 30, con los mismos escombros y sonido que el Lanzamigas. Si pasan 8 s sin explotar, explota sola. Cacarea cada 1,2–2,6 s con un sonido 8 bits (`cluck.wav`). El HUD inferior muestra el tiempo restante y la ayuda de espacio mientras está activa.
@@ -130,7 +132,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 - Justo debajo del turno, icono pixel art, nombre y munición del arma seleccionada por el equipo activo.
 - Ángulo y potencia abajo en el centro, con barra de potencia segmentada en pasos de 4 px (44 celdas) y color según el porcentaje. Con la Gallina se sustituyen por la ayuda de espacio y el tiempo restante de la gallina.
 - Leyenda de teclas en un panel vertical a la izquierda; **H** lo oculta o lo muestra.
-- **M** silencia o activa el audio; **R** reinicia al terminar.
+- **M** silencia o activa el audio; **P** pausa o reanuda la partida (congela física, tiempos, tweens y sonido, oscurece la pantalla y muestra «PAUSA»); **R** reinicia al terminar.
 
 ## Presentación pixel art
 
@@ -146,7 +148,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 - Efectos generados por síntesis offline y guardados como WAV en `public/audio/`.
 - Se cargan con `this.load.audio()` y se reproducen con `this.sound.play()`; no hay WebAudio directo.
-- Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, cacareo 8 bits (`cluck.wav`), caída y rebote de powerup (`powerup.wav`), recarga 8 bits al cambiar de arma (`reload.wav`), muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
+- Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, cacareo 8 bits (`cluck.wav`), caída y rebote de powerup (`powerup.wav`), recarga 8 bits al cambiar de arma (`reload.wav`), pausa (`pause.wav`) y reanudación (`unpause.wav`), muerte, rebote de tumba, cambio de turno, tiempo agotado (`timeout.wav`), victoria y tres melodías de baile.
 - Regeneración: `node scripts/generate-sfx.mjs`.
 
 ## Música
@@ -170,6 +172,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 | K | Suicidarse |
 | I | Saltar el turno |
 | M | Silenciar / activar sonido |
+| P | Pausar / reanudar la partida |
 | T | Alternar trayectoria corta / completa |
 | H | Mostrar / ocultar la leyenda de teclas |
 | R | Reiniciar al terminar |
@@ -228,6 +231,8 @@ src/
     controls.js       Leyenda de teclas
     teamPanel.js      Panel de equipo con barras de vida
     hud.js            Interfaz de la partida
+    turnTimer.js      Contador de tiempo restante del turno
+    pauseOverlay.js   Aviso de pausa
     gameOver.js       Fin de partida
   audio/
     sfx.js            Carga y reproducción de sonido

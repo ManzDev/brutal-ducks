@@ -13,6 +13,7 @@ const LINES = [
   ['I', 'pasar turno'],
   ['M', 'sonido'],
   ['T', 'trayectoria'],
+  ['P', 'pausa'],
   ['H', 'ocultar menú'],
   ['R', 'reiniciar'],
 ];
