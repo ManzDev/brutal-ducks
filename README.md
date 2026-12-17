@@ -12,6 +12,7 @@ Desarrollado en directo por [ManzDev](https://manz.dev/), utilizando Phaser 4, O
 - [Directo 1: Core del juego](https://youtube.com/live/9Z1EcE1aUo4)
 - [Directo 2: Personajes y música](https://youtube.com/live/2T5L8OmyK6s)
 - [Directo 3: Armas y powerups](https://youtube.com/live/wjrqGB5PnvM)
+- [Directo 4: Napalm y últimas features](https://youtube.com/live/pVQ9CTiJNuE)
 
 ## Ejecutar
 
