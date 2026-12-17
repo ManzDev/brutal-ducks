@@ -75,7 +75,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Proyectil e impacto
 
-- El proyectil es una bomba pixel art de 4x4 celdas (16x16 px) con borde oscuro, brillo y rastro de bloques de 4 px.
+- El proyectil es una bomba pixel art de 4x4 celdas (16x16 px) con borde oscuro y brillo. Deja una estela de humo pixel art: celdas grises de 4 px que se desprenden cada 12 px recorridos, ascienden ligeramente y se disipan con el tiempo mediante dithering Bayer, incluso después de impactar o salir de pantalla.
 - Simulación en subpasos de 240 Hz para no atravesar el terreno. Impacta con terreno o jugadores (salvo el dueño); se autodestruye a los 10 s.
 - Si sale por izquierda, derecha o abajo, desaparece sin explotar y el turno termina tras 900 ms; suena un silbido descendente de 2 s tipo caída de dibujo animado (`away.wav`). Si sale por arriba no suena nada: sigue la trayectoria y puede volver a entrar.
 - **Granada**: se simula en subpasos de 240 Hz con gravedad de 900 px/s²; rebota en el terreno con restitución vertical 0,35 y pierde velocidad horizontal en cada bote (factor 0,55). No explosiona al tocar: mantiene una mecha de 2,8 s, con chispa parpadeante en el sprite pixel art de 5x6 celdas (20x24 px), verde o rojo según la variante, y al terminar explota una sola vez.
@@ -125,7 +125,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 ## Interfaz
 
-- Paneles de equipo en las esquinas superiores: nombre, vida en porcentaje y una `X` en los caídos.
+- Paneles de equipo en las esquinas superiores: nombre del equipo y barra de energía pixelada. Cada panel muestra tres barras individuales (una por pato, con celdas de 4 px y color según su vida; las celdas doradas indican vida extra) y debajo la barra de vida total del equipo, suma de la vida de sus patos vivos (máximo 300, color del equipo). No se muestran nombres de patos ni porcentajes.
 - Texto de turno centrado arriba, con el color del equipo activo.
 - Justo debajo del turno, icono pixel art, nombre y munición del arma seleccionada por el equipo activo.
 - Ángulo y potencia abajo en el centro, con barra de potencia segmentada en pasos de 4 px (44 celdas) y color según el porcentaje. Con la Gallina se sustituyen por la ayuda de espacio y el tiempo restante de la gallina.
@@ -211,6 +211,7 @@ src/
   fx/
     explosion.js      Destrucción, daño y escombros
     blastFx.js        Efecto visual de la explosión
+    smokeTrail.js     Estela de humo pixel art del Lanzamigas
     debris.js         Escombros de hierba y tierra
     bloodFx.js        Gotas rojas al recibir daño y explosión roja del zombie
     burnFx.js         Cremación, huesitos y caída al suelo
@@ -225,6 +226,7 @@ src/
     powerupSprites.js Sprites pixel art de caja de madera y botiquín
   ui/
     controls.js       Leyenda de teclas
+    teamPanel.js      Panel de equipo con barras de vida
     hud.js            Interfaz de la partida
     gameOver.js       Fin de partida
   audio/

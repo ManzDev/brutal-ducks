@@ -2,14 +2,13 @@
 import { W, H } from '../config.js';
 import { textStyle, GRID, BODY, FONT_BODY } from '../theme.js';
 import { createControls } from './controls.js';
+import { TeamPanel } from './teamPanel.js';
 import {
   drawWeaponSprite,
   getWeaponIconSize,
 } from '../weapons/weaponSprites.js';
 
 const MARGIN = 18;
-const HEALTH_GAP = 360;
-const PANEL_Y = 48;
 
 export class Hud {
   constructor(scene, teams) {
@@ -50,48 +49,13 @@ export class Hud {
     this.refreshTeams();
   }
 
-  // Cada equipo usa dos columnas: nombres a un lado y vida pegada al centro.
   createPanel(team, index) {
-    const left = index === 0;
-    const anchorX = left ? MARGIN : W - MARGIN;
-    const healthX = left ? HEALTH_GAP : W - HEALTH_GAP;
-    const edge = left ? 0 : 1;
-
-    const title = this.scene.add
-      .text(anchorX, 14, team.name, textStyle(BODY, colorToHex(team.color), '400', FONT_BODY))
-      .setOrigin(edge, 0)
-      .setDepth(20);
-
-    const names = this.scene.add
-      .text(anchorX, PANEL_Y, '', textStyle(BODY, '#ffffff', '400', FONT_BODY))
-      .setOrigin(edge, 0)
-      .setDepth(20);
-    names.setLineSpacing(6);
-
-    const health = this.scene.add
-      .text(healthX, PANEL_Y, '', textStyle(BODY, '#ffffff', '400', FONT_BODY))
-      .setOrigin(left ? 1 : 0, 0)
-      .setDepth(20);
-    health.setLineSpacing(6);
-
-    return { title, names, health };
+    const anchorX = index === 0 ? MARGIN : W - MARGIN;
+    return new TeamPanel(this.scene, team, index, anchorX);
   }
 
   refreshTeams() {
-    this.teams.forEach((team, index) => {
-      const panel = this.panels[index];
-      const names = [];
-      const health = [];
-
-      for (const player of team.players) {
-        if (!player.alive) names.push(`${player.name} X`);
-        else names.push(player.zombie ? `${player.name} Z` : player.name);
-        health.push(`${player.health}%`);
-      }
-
-      panel.names.setText(names.join('\n'));
-      panel.health.setText(health.join('\n'));
-    });
+    this.panels.forEach((panel) => panel.refresh());
   }
 
   setTurn(player) {

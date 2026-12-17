@@ -84,6 +84,7 @@ src/
   fx/
     explosion.js     Daño y destrucción por explosión
     blastFx.js       Efecto visual de la explosión
+    smokeTrail.js    Estela de humo pixel art del Lanzamigas
     debris.js        Escombros de hierba y tierra al impactar
     bloodFx.js       Gotas rojas al recibir daño y explosión roja del zombie
     burnFx.js        Cremación, huesitos y caída al suelo
@@ -98,6 +99,7 @@ src/
     powerupSprites.js Sprites pixel art de caja de madera y botiquín
   ui/
     controls.js      Panel vertical con la leyenda de teclas
+    teamPanel.js     Panel de equipo con barras de vida
     hud.js           Interfaz de la partida
     gameOver.js      Fin de partida
   audio/

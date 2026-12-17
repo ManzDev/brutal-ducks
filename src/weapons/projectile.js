@@ -24,12 +24,13 @@ export class Projectile {
     this.dead = false;
     this.onHit = onHit;
     this.onMiss = onMiss;
-    this.points = [];
+    this.smokeMeter = 0;
+    this.lastSmokeX = x;
+    this.lastSmokeY = y;
 
     this.body = scene.add.graphics().setDepth(10);
     this.drawShell();
     this.body.setPosition(Math.round(x / CELL) * CELL, Math.round(y / CELL) * CELL);
-    this.trail = scene.add.graphics().setDepth(9);
   }
 
   update(delta) {
@@ -44,7 +45,7 @@ export class Projectile {
       this.x += this.vx * dt;
       this.y += this.vy * dt;
       this.age += dt;
-      this.addTrailPoint();
+      this.emitSmoke();
 
       const hitPlayer = this.players.some(
         (p) =>
@@ -62,7 +63,6 @@ export class Projectile {
 
     if (this.dead) return;
     this.body.setPosition(Math.round(this.x / CELL) * CELL, Math.round(this.y / CELL) * CELL);
-    this.drawTrail();
   }
 
   // Bomba de 4x4 bloques de 4 px con borde oscuro y brillo.
@@ -79,34 +79,26 @@ export class Projectile {
     }
   }
 
-  addTrailPoint() {
-    this.points.push({ x: this.x, y: this.y });
-    if (this.points.length > 70) this.points.shift();
-  }
-
-  drawTrail() {
-    const g = this.trail;
-    g.clear();
-    for (let i = 0; i < this.points.length; i++) {
-      const alpha = (i / this.points.length) * 0.55;
-      const p = this.points[i];
-      g.fillStyle(0xffd27a, alpha);
-      g.fillRect(Math.floor(p.x / CELL) * CELL, Math.floor(p.y / CELL) * CELL, CELL, CELL);
-    }
+  // Suelta humo cada 12 px recorridos para dejar una estela continua.
+  emitSmoke() {
+    this.smokeMeter += Math.hypot(this.x - this.lastSmokeX, this.y - this.lastSmokeY);
+    this.lastSmokeX = this.x;
+    this.lastSmokeY = this.y;
+    if (this.smokeMeter < 12) return;
+    this.smokeMeter = 0;
+    this.scene.smokeTrail?.add(this.x, this.y);
   }
 
   leaveScreen() {
     this.dead = true;
     this.scene.sfx?.away();
     this.body.destroy();
-    this.trail.destroy();
     this.onMiss();
   }
 
   explodeAt() {
     this.dead = true;
     this.body.destroy();
-    this.trail.destroy();
     this.onHit(this.x, this.y);
   }
 }

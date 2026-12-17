@@ -11,6 +11,7 @@ import { findBatTarget, strikeWithBat } from '../weapons/bat.js';
 import { spawnChicken } from '../weapons/chicken.js';
 import { POWERUP, maybeDropPowerup, showPickupText } from '../items/powerup.js';
 import { explode } from '../fx/explosion.js';
+import { SmokeTrail } from '../fx/smokeTrail.js';
 import { Hud } from '../ui/hud.js';
 import { Sfx, loadSfx } from '../audio/sfx.js';
 import { drawSky } from '../world/sky.js';
@@ -40,6 +41,7 @@ export class GameScene extends Phaser.Scene {
     this.powerups = [];
     this.sfx = new Sfx(this);
     this.sky = drawSky(this);
+    this.smokeTrail = new SmokeTrail(this);
     this.music = new Music(this);
     this.music.start();
 
@@ -93,6 +95,7 @@ export class GameScene extends Phaser.Scene {
   update(time, delta) {
     const dt = delta / 1000;
     this.sky.update(delta);
+    this.smokeTrail.update(delta);
     this.music.update(this.sky.nightFactor);
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) {
