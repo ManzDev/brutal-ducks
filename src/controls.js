@@ -8,6 +8,7 @@ const LINES = [
   ['^ v', 'ángulo'],
   ['W S', 'potencia'],
   ['ENTER', 'disparar'],
+  ['Q', 'cambiar arma'],
   ['K', 'suicidarse'],
   ['I', 'pasar turno'],
   ['M', 'sonido'],
@@ -27,9 +28,7 @@ export function createControls(scene) {
 
   const g = scene.add.graphics().setDepth(19);
   g.fillStyle(0x0a1a24, 0.55);
-  g.fillRoundedRect(X, y, WIDTH, height, 12);
-  g.lineStyle(2, 0xffffff, 0.18);
-  g.strokeRoundedRect(X, y, WIDTH, height, 12);
+  g.fillRect(X, y, WIDTH, height);
   objects.push(g);
 
   LINES.forEach(([key, action], i) => {

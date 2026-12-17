@@ -2,9 +2,13 @@
 import { W, H } from './config.js';
 import { textStyle, GRID, BODY, FONT_BODY } from './theme.js';
 import { createControls } from './controls.js';
+import {
+  drawWeaponSprite,
+  getWeaponIconSize,
+} from './weaponSprites.js';
 
 const MARGIN = 18;
-const HEALTH_GAP = 250;
+const HEALTH_GAP = 360;
 const PANEL_Y = 48;
 
 export class Hud {
@@ -16,6 +20,14 @@ export class Hud {
     this.turnText = scene.add
       .text(W / 2, 12, '', textStyle(GRID * 2, '#ffffff'))
       .setOrigin(0.5, 0)
+      .setDepth(20);
+
+    this.weaponY = 82;
+    this.weaponBg = scene.add.graphics().setDepth(19);
+    this.weaponIcon = scene.add.graphics().setDepth(20);
+    this.weaponText = scene.add
+      .text(0, this.weaponY, '', textStyle(BODY, '#ffffff', '400', FONT_BODY))
+      .setOrigin(0, 0.5)
       .setDepth(20);
 
     this.aimText = scene.add
@@ -87,15 +99,40 @@ export class Hud {
     this.turnText.setColor(colorToHex(player.team.color));
   }
 
+  setWeapon(weapon, ammo) {
+    const count = Number.isFinite(ammo) ? `x${ammo}` : '∞';
+    this.weaponText.setText(`${weapon.name}  ${count}`);
+    const gap = 12;
+    const icon = getWeaponIconSize(weapon.id);
+    const total = icon.width + gap + this.weaponText.width;
+    const left = W / 2 - total / 2;
+    const boxW = total + 28;
+    const boxH = 44;
+    this.weaponBg.clear();
+    this.weaponBg.fillStyle(0x0a1a24, 0.55);
+    this.weaponBg.fillRect(W / 2 - boxW / 2, this.weaponY - boxH / 2, boxW, boxH);
+    this.weaponIcon.setPosition(left + icon.width / 2, this.weaponY);
+    drawWeaponSprite(this.weaponIcon, weapon.id, 0, 0);
+    this.weaponText.setX(left + icon.width + gap);
+  }
+
   setAim(angle, power) {
     const degrees = Math.round(angle) || 0;
     const percent = Math.round(power);
     const cells = Math.max(percent > 0 ? 1 : 0, Math.round((percent / 100) * 44));
 
     this.aimText.setText(`Ángulo ${degrees}°   Potencia ${percent}%`);
+    this.powerBg.setVisible(true);
     this.powerBar.setVisible(cells > 0);
     if (cells > 0) this.powerBar.setDisplaySize(cells * 4, 8);
     this.powerBar.setFillStyle(percent > 75 ? 0xe0483e : percent > 45 ? 0xf2c230 : 0x6fbf4a);
+  }
+
+  setChicken(seconds) {
+    const left = Math.max(0, seconds).toFixed(1);
+    this.aimText.setText(`Gallina  ·  ESPACIO saltar / 2× explotar  ·  ${left}s`);
+    this.powerBg.setVisible(false);
+    this.powerBar.setVisible(false);
   }
 
   showResult(title, color) {

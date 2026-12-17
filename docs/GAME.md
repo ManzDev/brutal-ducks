@@ -35,11 +35,11 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 ## Equipos y jugadores
 
 - Dos equipos: **Equipo Rojo** y **Equipo Azul**, con tres patos cada uno.
-- Nombres: Cuacstein / Cuacrié / Patesla (Einstein, Curie y Tesla) y CuacNewton / Cuacwin / Cuacking (Newton, Darwin y Hawking), con "cuac" y "pato" como juego de palabras.
+- Nombres: en cada partida se eligen 6 al azar, sin repetir, de una bolsa de 50 científicos famosos con juegos de palabras de pato ("cuac", "pato", "pico"), tres para cada equipo.
 - Reparto horizontal: 8%, 21% y 34% del ancho para el rojo; 66%, 79% y 92% para el azul.
 - Cada pato empieza con **100% de vida**.
 - Animación idle cuando el pato está quieto y apoyado: el cuerpo baja 4 px ocultando las patas y parpadea. Al aterrizar tras un salto o caída muestra ese mismo frame agachado durante 160 ms.
-- Barra de vida sobre el pato: 24x8 px con celdas de 4 px (6 celdas), colores verde > 60%, amarillo > 30%, rojo por debajo.
+- Barra de vida sobre el pato: 24x8 px con celdas de 4 px (6 celdas), colores verde > 60%, amarillo > 30%, rojo por debajo. Si un botiquín da vida extra por encima del 100%, se añaden hasta 2 celdas doradas de 4x8 px a la derecha de la barra.
 - Daño visible en el sprite: cada 20% de vida perdida aparece una mancha roja de 4 px en el cuerpo (hasta 5). Al recibir daño saltan gotas rojas de 4 px con gravedad que caen y quedan esparcidas como manchas permanentes en la celda superior del terreno; si el daño mata al pato saltan más gotas (hasta 22).
 - Todos los patos llevan contorno oscuro de 4 px; el pato activo añade un contorno blanco de 4 px por fuera.
 - Los patos vivos colisionan entre sí: se bloquean al caminar de lado y uno puede saltar y quedarse de pie encima de otro. Si el de abajo se mueve o muere, el de arriba pierde el apoyo y cae.
@@ -48,25 +48,52 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 - Orden estrictamente alterno entre equipos: rojo 1 → azul 1 → rojo 2 → azul 2 → rojo 3 → azul 3 → rojo 1…
 - Cada equipo mantiene un puntero circular propio; al llegar su turno rota entre sus patos **vivos**, saltando a los muertos.
-- El turno acaba cuando el proyectil impacta: se resuelve el daño, se espera 900 ms (para ver explosión y baile) y se pasa al siguiente pato.
+- El turno acaba cuando el proyectil impacta: se resuelve el daño, se espera 900 ms (para ver explosión y baile) y se pasa al siguiente pato. Con el Bate, el turno espera a que el pato lanzado se detenga o caiga fuera de pantalla. Con la Gallina, el turno sigue hasta que explota o cae fuera de pantalla.
 
 ## Acciones durante el turno
 
 - **Mover**: izquierda y derecha a 110 px/s, sin atravesar paredes de más de 14 px de alto, tampoco en pleno salto o caída. El pato queda confinado entre los bordes visibles.
 - **Saltar**: espacio, impulso vertical de 340 px/s; solo si está apoyado.
-- **Apuntar**: ángulo de -90° a +90° a 70°/s; potencia de 0% a 100% a 55%/s. Valores iniciales: 45° y 55%.
-- **Previsualización**: trayectoria simulada con puntos de 4 px y caña de 4 px en la boca del bazooka.
-- **Disparar**: Enter. La velocidad inicial va de 150 a 1150 px/s según la potencia; la gravedad es 900 px/s².
+- **Apuntar**: ángulo de -90° a +90° a 70°/s; potencia de 0% a 100% a 55%/s. Valores iniciales: 45° y 55%. Con el Bate la potencia es fija al 60% y W/S no la modifican. Con la Gallina el ángulo y la potencia no se usan; solo importa la dirección a la que mira el pato activo.
+- **Previsualización**: trayectoria simulada con puntos de 4 px y caña de 4 px en la boca del bazooka. Con el Bate, la parábola sale del pato adyacente si lo hay. Con la Gallina no se dibuja trayectoria.
+- **Disparar**: Enter. La velocidad inicial va de 150 a 1150 px/s según la potencia; la gravedad es 900 px/s². Con el Bate, golpea al pato adyacente y lo lanza a 650 px/s en el ángulo apuntado. Con la Gallina, aparece delante del pato activo en la dirección en la que mira y empieza a caminar.
+- **Cambiar arma**: Q rota entre las armas disponibles con munición del equipo activo.
 - **Suicidio**: K quita el 100% de vida al pato activo y termina el turno.
 - **Pasar turno**: I salta el turno sin daño ni disparo y pasa al siguiente pato vivo del equipo contrario.
+
+## Armas y munición
+
+- El arsenal está definido en `src/weapons.js` y contiene:
+  - **Lanzamigas** (bazooka): proyectil balístico, radio 58 px, daño máximo 45 y munición infinita.
+  - **Granada**: granada verde básica de radio 58 px y daño máximo 45, con 3 usos por equipo. Se lanza con velocidad inicial de 180 a 780 px/s según la potencia, rebota en el terreno y explota una sola vez al agotarse su mecha de 1,6 s.
+  - **Granada frag.** (fragmentación): granada roja con 1 uso por equipo y las mismas características de lanzamiento que la Granada. Al explotar libera 6 fragmentos rojos en abanico que rebotan, explotan a los 0,55 s con radio 34 px y daño máximo 24.
+  - **Bate de béisbol**: arma cuerpo a cuerpo con munición infinita, potencia fija del 60%, velocidad de lanzamiento de 650 px/s y 8 de daño directo. El pato activo debe estar de lado junto a otro pato vivo y mirándolo; al golpear, el objetivo sale despedido en el ángulo apuntado con gravedad de 900 px/s² y desliza al aterrizar. Si sale por los lados o por abajo de la pantalla, muere. Si cae desde una altura muy alta (más de 150 px desde el punto más alto del vuelo hasta el primer aterrizaje), recibe daño extra de `min(20, max(1, round((caída - 150) / 28)))`. Si no hay nadie al lado, el golpe falla y el turno acaba.
+  - **Gallina**: arma caminante con munición infinita y explosión de radio 58 px y daño máximo 45. Aparece delante del pato activo mirando hacia donde él mira, camina a 125 px/s por el terreno, salta con espacio, explota con doble pulsación rápida de espacio o a los 8 s de timeout, y cacarea de vez en cuando.
+- Cada equipo tiene su propia munición por arma. Se gasta un uso al disparar (impacte o no); el Lanzamigas, el Bate y la Gallina son infinitos, la Granada empieza con 3 y la Granada frag. con 1.
+- Al agotarse el arma seleccionada se cambia automáticamente a la primera disponible con munición; las armas sin munición no entran en la rotación.
+- Cada arma tiene un sprite pixel art de celdas de 4 px en `src/weaponSprites.js`. El Lanzamigas mide 20x9 celdas (80x36 px): tubo verde oliva con brillo y sombra, culata de madera, mira superior, empuñadura y boca metálica acampanada. La Granada mide 7x8 celdas (28x32 px) y es verde con brillo y mecha metálica; la Granada frag. usa el mismo mapa en rojo. El Bate mide 16x5 celdas (64x20 px), con mango fino y barril grueso de madera. La Gallina mide 10x8 celdas (40x32 px): cuerpo blanco, cresta roja, ojo oscuro, pico y patas naranjas. El HUD muestra el icono, el nombre y la munición del arma del pato activo justo debajo de "Turno de …", sobre un panel oscuro semitransparente.
 
 ## Proyectil e impacto
 
 - El proyectil es una bomba pixel art de 4x4 celdas (16x16 px) con borde oscuro, brillo y rastro de bloques de 4 px.
 - Simulación en subpasos de 240 Hz para no atravesar el terreno. Impacta con terreno o jugadores (salvo el dueño); se autodestruye a los 10 s.
 - Si sale por izquierda, derecha o abajo, desaparece sin explotar y el turno termina tras 900 ms; suena un silbido descendente de 2 s tipo caída de dibujo animado (`away.wav`). Si sale por arriba no suena nada: sigue la trayectoria y puede volver a entrar.
+- **Granada**: se simula en subpasos de 240 Hz con gravedad de 900 px/s²; rebota en el terreno con restitución vertical 0,55 y pierde velocidad horizontal en cada bote. No explosiona al tocar: mantiene una mecha de 1,6 s, con chispa parpadeante en el sprite pixel art de 5x6 celdas (20x24 px), verde o rojo según la variante, y al terminar explota una sola vez.
+- **Fragmentos**: la Granada frag. lanza 6 fragmentos rojos de 3x3 celdas (12x12 px) en abanico hacia arriba y los lados, con velocidad 240–420 px/s, gravedad y rebotes con restitución 0,35. Cada uno explota a los 0,55 s con radio 34 px y daño máximo 24 (`max(1, round(24 * (1 - distancia / 34)))`), más débil que la explosión principal. El turno no avanza hasta que terminan todos los fragmentos.
 - Explosión: radio 58 px. Daño = `max(1, round(45 * (1 - distancia / radio)))` para cada pato dentro del radio.
 - El impacto destruye terreno, lanza escombros, reproduce el efecto pixel art de 900 ms (núcleo, fuego, humo, chispas y escombros tramados), sacude la cámara y suena.
+- **Bate**: el objetivo se elige entre patos vivos a 32 px o menos en la dirección a la que mira el atacante y con diferencia vertical menor de 22 px. El golpe muestra un bate pixel art que gira desde el pato atacante, suena el impacto y aplica 8 de daño con sangre. El lanzado usa física Arcade con gravedad, se frena contra paredes y otros patos, y al tocar suelo por primera vez aplica el daño de caída si procede; después desliza perdiendo velocidad hasta detenerse. A diferencia de un pato normal, el lanzado no queda confinado a los bordes: si su cuerpo sale por izquierda, derecha o abajo, muere y suena el mismo silbido descendente de caída (`away.wav`) que cuando un proyectil sale de pantalla. El turno espera a que el objetivo aterrice o caiga fuera de pantalla, más 900 ms. Si las heridas del bate, la caída o salir de la pantalla lo matan, la baja cuenta como del atacante para el ángel y el baile.
+- **Gallina**: se simula en subpasos de 240 Hz. Caminando sigue la superficie del terreno y sube escalones de hasta 12 px; si encuentra una pared más alta, el borde del mapa u otro pato vivo, invierte la dirección. Si el suelo cae más de 16 px o desaparece, camina hacia el hueco y cae con gravedad de 900 px/s² hasta aterrizar o salir por abajo (en ese caso desaparece sin explotar y el turno acaba como un fallo). Con espacio da un salto de 250 px/s de impulso vertical solo si está apoyada; una segunda pulsación en 300 ms o menos hace que explote al momento, con la misma explosión, daño, escombros y sonido que el Lanzamigas. Si pasan 8 s sin explotar, explota sola. Cacarea cada 1,2–2,6 s con un sonido 8 bits (`cluck.wav`). El HUD inferior muestra el tiempo restante y la ayuda de espacio mientras está activa.
+
+## Powerups
+
+- Al pasar de un turno a otro (tras resolver una acción y antes de empezar el siguiente turno, nunca en el primer turno de la partida) hay un **35%** de probabilidad de que caiga un powerup desde el cielo. Cae desde `y = -40` en una columna con terreno, con gravedad de 900 px/s² y sin velocidad horizontal; al tocar la superficie rebota con restitución 0,35 mientras el golpe supere 90 px/s y suena un golpecito de madera (`powerup.wav`) en cada rebote. Después se queda apoyado hasta que un pato vivo lo toca. Si el terreno bajo él se destruye, vuelve a caer; si sale por abajo, desaparece.
+- Tipos (equiprobables):
+  - **Caja de madera con arma limitada**: contiene al azar una Granada o una Granada frag., pero no se revela hasta recogerla. Al tocarla, el equipo del pato suma la munición por defecto del arma (3 para Granada, 1 para Granada frag.) y aparece un texto flotante con el nombre. Si el arma estaba agotada, vuelve a entrar en la rotación de Q.
+  - **Caja de madera con explosivo**: al tocarla, explota en la posición del pato con radio 58 px y daño máximo 45, igual que una explosión del Lanzamigas: destruye terreno, lanza escombros, sacude la cámara y aplica daño por distancia a todos los patos dentro del radio. No tiene atacante, así que las bajas cuentan como fuego propio. Al explotar se pierde el turno en curso: si estaba en fase de apuntado se esperan 900 ms y se pasa al siguiente pato aunque el atacante sobreviva; si ocurre durante una acción en curso, el turno termina cuando esta se resuelve.
+  - **Botiquín**: si el pato está por debajo del 100%, recupera 40 puntos de vida sin pasar de 100. Si ya está al 100% o más, gana 25 puntos extra hasta un máximo de 125. El panel de equipo muestra el porcentaje real y la barra sobre el pato añade celdas doradas para la vida extra.
+- Las cajas de arma y explosivo comparten el mismo sprite de caja de madera de 8x8 celdas (32x32 px) con una marca amarilla; el botiquín es blanco con cruz roja, también de 8x8 celdas. Los powerups se dibujan con celdas de 4 px y muestran un texto flotante al recogerse.
+- Los powerups solo se actualizan durante la partida (no en el fin de partida) y pueden ser recogidos por cualquier pato vivo, no solo el activo.
 
 ## Muerte y tumba
 
@@ -99,13 +126,14 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 - Paneles de equipo en las esquinas superiores: nombre, vida en porcentaje y una `X` en los caídos.
 - Texto de turno centrado arriba, con el color del equipo activo.
-- Ángulo y potencia abajo en el centro, con barra de potencia segmentada en pasos de 4 px (44 celdas) y color según el porcentaje.
+- Justo debajo del turno, icono pixel art, nombre y munición del arma seleccionada por el equipo activo.
+- Ángulo y potencia abajo en el centro, con barra de potencia segmentada en pasos de 4 px (44 celdas) y color según el porcentaje. Con la Gallina se sustituyen por la ayuda de espacio y el tiempo restante de la gallina.
 - Leyenda de teclas en un panel vertical a la izquierda; **H** lo oculta o lo muestra.
 - **M** silencia o activa el audio; **R** reinicia al terminar.
 
 ## Presentación pixel art
 
-- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, luna, patos, zombis, barras, proyectil, explosión, tumbas y escombros.
+- Grosor de píxel común de 4 px en terreno, hierba, nubes, sol, luna, patos, zombis, gallina, powerups, barras, iconos de armas, proyectil, explosión, tumbas y escombros.
 - Dithering ordenado Bayer 4x4 para transiciones, humo, disoluciones y bordes.
 - Tipografía **Jersey 10** y **Jersey 15** (Google Fonts). Solo se rasterizan nítidas en múltiplos de su rejilla: 56/3 px para Jersey 10 y 27 px para Jersey 15.
   - Cuerpo del HUD: Jersey 15 a 27 px.
@@ -117,7 +145,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 - Efectos generados por síntesis offline y guardados como WAV en `public/audio/`.
 - Se cargan con `this.load.audio()` y se reproducen con `this.sound.play()`; no hay WebAudio directo.
-- Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
+- Sonidos: disparo, alejamiento del proyectil, impacto, explosión, salto, daño, cacareo 8 bits (`cluck.wav`), caída y rebote de powerup (`powerup.wav`), recarga 8 bits al cambiar de arma (`reload.wav`), muerte, rebote de tumba, cambio de turno, victoria y tres melodías de baile.
 - Regeneración: `node scripts/generate-sfx.mjs`.
 
 ## Música
@@ -133,10 +161,11 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 | Tecla | Acción |
 | --- | --- |
 | ← → | Mover al pato activo |
-| Espacio | Saltar |
+| Espacio | Saltar (con la Gallina: saltito; doble pulsación rápida: explotar) |
 | ↑ ↓ | Ajustar ángulo (-90° a 90°) |
 | W S | Ajustar potencia (0% a 100%) |
-| Enter | Disparar |
+| Enter | Disparar / soltar la Gallina |
+| Q | Cambiar de arma |
 | K | Suicidarse |
 | I | Saltar el turno |
 | M | Silenciar / activar sonido |
@@ -154,6 +183,7 @@ src/
   terrainGenerator.js Perfil del terreno
   terrain.js          Rejilla destructible y render del terreno
   teams.js            Equipos y colocación de patos
+  duckNames.js        Bolsa de 50 nombres y sorteo por partida
   duckSprite.js       Mapa pixel art del pato y su contorno
   turnManager.js      Orden de turnos
   player.js           Movimiento, vida, colisiones y barra
@@ -167,8 +197,17 @@ src/
   corpse.js           Física de la tumba
   cross.js            Cruz pixel art de la lápida
   dance.js            Baile de victoria
+  weapons.js          Catálogo de armas, munición y rotación
+  weaponSprites.js    Sprites pixel art de las armas para el HUD
   aim.js              Ángulo, potencia y previsualización
   projectile.js       Proyectil balístico pixel art
+  grenade.js          Granada con rebotes, mecha y explosión
+  fragments.js        Fragmentos de la granada de fragmentación
+  bat.js              Bate: objetivo adyacente, golpe y animación de swing
+  knockback.js        Física del pato lanzado por el bate
+  chicken.js          Gallina caminante, salto, obstáculos, cacareo y timeout
+  powerup.js          Powerups: caída del 35%, física, recogida y textos
+  powerupSprites.js   Sprites pixel art de caja de madera y botiquín
   explosion.js        Destrucción, daño y escombros
   blastFx.js          Efecto visual de la explosión
   debris.js           Escombros de hierba y tierra

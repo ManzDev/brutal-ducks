@@ -10,52 +10,70 @@ export class Aim {
     this.reset();
   }
 
-  reset() {
+  reset(weapon = null) {
     this.angle = WEAPON.defaultAngle;
-    this.power = WEAPON.defaultPower;
+    this.power = weapon?.fixedPower ?? WEAPON.defaultPower;
   }
 
-  update(input, dt) {
+  update(input, dt, weapon = null) {
     if (input.up) this.angle += 70 * dt;
     if (input.down) this.angle -= 70 * dt;
-    if (input.powerUp) this.power += 55 * dt;
-    if (input.powerDown) this.power -= 55 * dt;
+    if (weapon?.fixedPower != null) {
+      this.power = weapon.fixedPower;
+    } else {
+      if (input.powerUp) this.power += 55 * dt;
+      if (input.powerDown) this.power -= 55 * dt;
+    }
 
     this.angle = Phaser.Math.Clamp(this.angle, WEAPON.angleMin, WEAPON.angleMax);
     this.power = Phaser.Math.Clamp(this.power, WEAPON.powerMin, WEAPON.powerMax);
   }
 
-  velocity(player) {
+  velocity(player, weapon = null) {
     const radians = Phaser.Math.DegToRad(this.angle);
+    if (weapon?.speed != null) {
+      return {
+        x: Math.cos(radians) * weapon.speed * player.facing,
+        y: -Math.sin(radians) * weapon.speed,
+      };
+    }
+    const speedMin = weapon?.speedMin ?? WEAPON.speedMin;
+    const speedMax = weapon?.speedMax ?? WEAPON.speedMax;
     const t = this.power / 100;
-    const speed = WEAPON.speedMin + t * (WEAPON.speedMax - WEAPON.speedMin);
+    const speed = speedMin + t * (speedMax - speedMin);
     return {
       x: Math.cos(radians) * speed * player.facing,
       y: -Math.sin(radians) * speed,
     };
   }
 
-  draw(player) {
+  draw(player, weapon = null, target = null) {
     const g = this.graphics;
     g.clear();
     if (!player) return;
 
     const muzzle = player.muzzle();
-    const v = this.velocity(player);
-    let x = muzzle.x;
-    let y = muzzle.y;
-    let vx = v.x;
-    let vy = v.y;
-    const dt = 1 / 60;
+    const melee = weapon?.type === 'melee';
+    const origin = melee ? target : muzzle;
 
-    for (let i = 0; i < 110; i++) {
-      vy += WEAPON.gravity * dt;
-      x += vx * dt;
-      y += vy * dt;
-      if (x < 0 || x > W || y > H || this.terrain.solidAt(x, y)) break;
-      if (i % 4 === 0) {
-        g.fillStyle(0xffffff, Math.max(0.08, 0.75 - i * 0.006));
-        g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4);
+    if (!melee || origin) {
+      const v = this.velocity(player, weapon);
+      const gravity = weapon?.gravity ?? WEAPON.gravity;
+      let x = origin?.x ?? muzzle.x;
+      let y = origin?.y ?? muzzle.y;
+      let vx = v.x;
+      let vy = v.y;
+      const dt = 1 / 60;
+
+      for (let i = 0; i < 110; i++) {
+        vy += gravity * dt;
+        x += vx * dt;
+        y += vy * dt;
+        if (x < 0 || x > W || y > H || this.terrain.solidAt(x, y)) break;
+        if (i % 4 === 0) {
+          g.fillStyle(0xffffff, Math.max(0.08, 0.75 - i * 0.006));
+          g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4);
+        }
       }
     }
 

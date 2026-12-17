@@ -5,6 +5,11 @@ import { createTeams } from '../teams.js';
 import { TurnManager } from '../turnManager.js';
 import { Aim } from '../aim.js';
 import { Projectile } from '../projectile.js';
+import { Grenade } from '../grenade.js';
+import { spawnFragments } from '../fragments.js';
+import { findBatTarget, strikeWithBat } from '../bat.js';
+import { spawnChicken } from '../chicken.js';
+import { POWERUP, maybeDropPowerup, showPickupText } from '../powerup.js';
 import { explode } from '../explosion.js';
 import { Hud } from '../hud.js';
 import { Sfx, loadSfx } from '../sfx.js';
@@ -13,6 +18,7 @@ import { finishGame } from '../gameOver.js';
 import { celebrateKill } from '../dance.js';
 import { explodeZombie } from '../zombie.js';
 import { Music } from '../music.js';
+import { addWeaponAmmo, cycleWeapon, consumeWeapon, getWeapon } from '../weapons.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -26,6 +32,11 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.state = 'aiming';
     this.projectile = null;
+    this.fragments = [];
+    this.batTarget = null;
+    this.chicken = null;
+    this.chickenLastHop = -Infinity;
+    this.powerups = [];
     this.sfx = new Sfx(this);
     this.sky = drawSky(this);
     this.music = new Music(this);
@@ -38,7 +49,7 @@ export class GameScene extends Phaser.Scene {
     this.turns = new TurnManager(this.teams);
     this.aim = new Aim(this, this.terrain);
     this.hud = new Hud(this, this.teams);
-    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I');
+    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I,Q');
 
     this.beginTurn();
   }
@@ -52,11 +63,21 @@ export class GameScene extends Phaser.Scene {
 
     this.active = player;
     this.state = 'aiming';
-    this.aim.reset();
+    const weapon = getWeapon(player.team.weaponId);
+    this.aim.reset(weapon);
+    this.aim.clear();
     this.players.forEach((p) => p.setActive(p === player));
     this.hud.setTurn(player);
-    this.hud.setAim(this.aim.angle, this.aim.power);
+    this.syncWeaponHud();
+    if (weapon.type === 'chicken') this.hud.setChicken(weapon.timeout);
+    else this.hud.setAim(this.aim.angle, this.aim.power);
     this.sfx.turn();
+  }
+
+  syncWeaponHud() {
+    const team = this.active.team;
+    const weapon = getWeapon(team.weaponId);
+    this.hud.setWeapon(weapon, team.ammo[weapon.id]);
   }
 
   update(time, delta) {
@@ -76,12 +97,110 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    this.updatePowerups(delta);
+
     if (this.state === 'aiming') {
       this.updateAiming(dt);
     } else if (this.state === 'firing') {
+      this.updateChicken(delta);
       if (this.projectile) this.projectile.update(delta);
+      this.fragments = this.fragments.filter((fragment) => {
+        fragment.update(delta);
+        return !fragment.dead;
+      });
       this.players.forEach((p) => p.update(false, {}));
+      if (this.batTarget) this.updateBatTarget();
     }
+  }
+
+  updatePowerups(delta) {
+    if (!this.powerups.length) return;
+    this.powerups = this.powerups.filter((powerup) => {
+      powerup.update(delta);
+      return !powerup.dead;
+    });
+  }
+
+  maybeSpawnPowerup() {
+    const powerup = maybeDropPowerup(
+      this,
+      this.terrain,
+      this.players,
+      (drop, player) => this.collectPowerup(drop, player),
+    );
+    if (powerup) this.powerups.push(powerup);
+  }
+
+  collectPowerup(powerup, player) {
+    if (powerup.kind === 'weapon') {
+      const weapon = powerup.weapon;
+      addWeaponAmmo(player.team, weapon);
+      showPickupText(this, player.x, player.y, `¡${weapon.name}!`, '#ffe066');
+      this.sfx.jump();
+    } else if (powerup.kind === 'bomb') {
+      explode(
+        this,
+        this.terrain,
+        this.players,
+        player.x,
+        player.y,
+        null,
+        POWERUP.bombRadius,
+        POWERUP.bombDamage,
+      );
+      if (this.state === 'aiming') {
+        this.state = 'firing';
+        this.aim.clear();
+        this.time.delayedCall(900, () => this.afterAction());
+      }
+    } else {
+      const gained = player.heal(POWERUP.heal, POWERUP.extra, POWERUP.maxHealth);
+      const label = gained > 0 ? `+${gained} vida` : '¡Vida al máximo!';
+      showPickupText(this, player.x, player.y, label, '#5fd35f');
+      if (gained > 0) this.sfx.jump();
+    }
+
+    this.hud.refreshTeams();
+    if (this.state === 'aiming' && this.active?.alive && player.team === this.active.team) {
+      this.syncWeaponHud();
+    }
+  }
+
+  updateChicken(delta) {
+    const chicken = this.chicken;
+    if (!chicken) return;
+
+    if (Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) {
+      const now = this.time.now;
+      if (now - this.chickenLastHop <= chicken.doublePressMs) {
+        chicken.explode();
+        return;
+      }
+      this.chickenLastHop = now;
+      chicken.hop();
+    }
+
+    chicken.update(delta);
+    if (chicken.dead || !this.chicken) return;
+    if (chicken.offscreen()) {
+      chicken.remove();
+      this.chicken = null;
+      this.onMiss();
+      return;
+    }
+    this.hud.setChicken(chicken.remaining());
+  }
+
+  updateBatTarget() {
+    const target = this.batTarget;
+    if (target.launched && target.alive) return;
+    this.batTarget = null;
+    const killed = target.alive ? [] : [target];
+    if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
+      this.sfx.dance();
+    }
+    this.hud.refreshTeams();
+    this.time.delayedCall(900, () => this.afterAction());
   }
 
   updateAiming(dt) {
@@ -104,11 +223,24 @@ export class GameScene extends Phaser.Scene {
     };
 
     if (Phaser.Input.Keyboard.JustDown(keys.K)) this.active.takeDamage(100);
+    if (Phaser.Input.Keyboard.JustDown(keys.Q)) {
+      const before = this.active.team.weaponId;
+      cycleWeapon(this.active.team);
+      if (this.active.team.weaponId !== before) this.sfx.reload();
+      this.syncWeaponHud();
+    }
 
+    const weapon = getWeapon(this.active.team.weaponId);
     this.active.update(true, input);
-    this.aim.update(input, dt);
-    this.hud.setAim(this.aim.angle, this.aim.power);
-    this.aim.draw(this.active);
+    if (weapon.type === 'chicken') {
+      this.aim.clear();
+      this.hud.setChicken(weapon.timeout);
+    } else {
+      this.aim.update(input, dt, weapon);
+      this.hud.setAim(this.aim.angle, this.aim.power);
+      const target = weapon.type === 'melee' ? findBatTarget(this.active, this.players) : null;
+      this.aim.draw(this.active, weapon, target);
+    }
     this.players.forEach((p) => {
       if (p !== this.active) p.update(false, {});
     });
@@ -125,9 +257,60 @@ export class GameScene extends Phaser.Scene {
     this.state = 'firing';
     this.aim.clear();
     this.attacker = this.active;
+    const weapon = consumeWeapon(this.active.team);
+    this.firedWeapon = weapon;
+    this.syncWeaponHud();
+
+    if (weapon.type === 'melee') {
+      this.projectile = null;
+      this.batTarget = strikeWithBat(
+        this,
+        this.active,
+        this.aim.angle,
+        weapon,
+        this.players,
+      );
+      if (!this.batTarget) this.time.delayedCall(450, () => this.afterAction());
+      return;
+    }
+
+    if (weapon.type === 'chicken') {
+      this.projectile = null;
+      this.chickenLastHop = -Infinity;
+      this.chicken = spawnChicken(
+        this,
+        this.terrain,
+        this.players,
+        this.active,
+        weapon,
+        (x, y) => {
+          this.chicken = null;
+          this.onImpact(x, y);
+        },
+        () => this.sfx.cluck(),
+      );
+      return;
+    }
+
     this.sfx.shot();
     const muzzle = this.active.muzzle();
-    const velocity = this.aim.velocity(this.active);
+    const velocity = this.aim.velocity(this.active, weapon);
+
+    if (weapon.type === 'grenade') {
+      this.projectile = new Grenade(
+        this,
+        this.terrain,
+        muzzle.x,
+        muzzle.y,
+        velocity.x,
+        velocity.y,
+        weapon.fuse,
+        (x, y) => this.onImpact(x, y),
+        weapon.variant,
+      );
+      return;
+    }
+
     this.projectile = new Projectile(
       this,
       this.terrain,
@@ -149,13 +332,59 @@ export class GameScene extends Phaser.Scene {
 
   onImpact(x, y) {
     this.projectile = null;
-    const killed = explode(this, this.terrain, this.players, x, y, this.attacker);
-    if (!this.attacker?.zombie && celebrateKill(this.attacker, killed)) this.sfx.dance();
+    const weapon = this.firedWeapon;
+    const killed = explode(
+      this,
+      this.terrain,
+      this.players,
+      x,
+      y,
+      this.attacker,
+      weapon?.radius,
+      weapon?.maxDamage,
+    );
+    if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
+      this.sfx.dance();
+    }
     this.hud.refreshTeams();
+
+    if (weapon?.fragments) {
+      const config = weapon.fragments;
+      this.fragments = spawnFragments(
+        this,
+        this.terrain,
+        x,
+        y,
+        config,
+        (fx, fy) => this.onFragmentImpact(fx, fy, config),
+      );
+    }
+
     this.time.delayedCall(900, () => this.afterAction());
   }
 
+  onFragmentImpact(x, y, config) {
+    const killed = explode(
+      this,
+      this.terrain,
+      this.players,
+      x,
+      y,
+      this.attacker,
+      config.radius,
+      config.maxDamage,
+    );
+    if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
+      this.sfx.dance();
+    }
+    this.hud.refreshTeams();
+  }
+
   afterAction() {
+    if (this.fragments.length) {
+      this.time.delayedCall(80, () => this.afterAction());
+      return;
+    }
     if (this.active?.zombie) explodeZombie(this.active);
     this.hud.refreshTeams();
     const survivors = this.teams.filter((team) => team.players.some((p) => p.alive));
@@ -165,6 +394,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    this.maybeSpawnPowerup();
     this.beginTurn();
   }
 }

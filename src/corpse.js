@@ -1,6 +1,7 @@
 // Tumba pixel art: el jugador muerto deja una lápida que cae en su misma columna.
 import { H, PLAYER } from './config.js';
 import { drawCross } from './cross.js';
+import { resetKnockback } from './knockback.js';
 
 const C = 4;
 const TOMB_W = 7 * C;
@@ -19,6 +20,7 @@ export function bury(player) {
   player.bounces = 0;
   player.hidden = false;
   player.danceTimer = 0;
+  resetKnockback(player);
   player.scene.sfx?.death();
   player.bar.setVisible(false);
 

@@ -5,6 +5,9 @@ const FILES = {
   explosion: 'explosion.wav',
   jump: 'jump.wav',
   hit: 'hit.wav',
+  cluck: 'cluck.wav',
+  powerup: 'powerup.wav',
+  reload: 'reload.wav',
   death: 'death.wav',
   tomb: 'tomb.wav',
   dance1: 'dance1.wav',
@@ -51,6 +54,22 @@ export class Sfx {
 
   hit() {
     this.play('hit', { volume: this.volume * 0.75 });
+  }
+
+  swing() {
+    this.play('shot', { volume: this.volume * 0.35, rate: 1.8 });
+  }
+
+  cluck() {
+    this.play('cluck', { volume: this.volume * 0.55, rate: 0.96 + Math.random() * 0.08 });
+  }
+
+  powerup() {
+    this.play('powerup', { volume: this.volume * 0.5, rate: 0.94 + Math.random() * 0.12 });
+  }
+
+  reload() {
+    this.play('reload', { volume: this.volume * 0.5, rate: 0.96 + Math.random() * 0.08 });
   }
 
   death() {

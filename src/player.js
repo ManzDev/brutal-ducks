@@ -8,6 +8,7 @@ import { drawDuck, idleFrameAt, IDLE_CYCLE } from './duckSprite.js';
 import { drawZombie } from './zombieSprite.js';
 import { bloodFx } from './bloodFx.js';
 import { angelFx, burnFx } from './deathFx.js';
+import { resetKnockback, updateKnockback } from './knockback.js';
 
 const HALF_W = PLAYER.width / 2;
 const HALF_H = PLAYER.height / 2;
@@ -27,6 +28,7 @@ export class Player {
     this.idleMs = Math.random() * IDLE_CYCLE;
     this.idleFrame = -1;
     this.landTimer = 0;
+    resetKnockback(this);
 
     const surface = terrain.surfaceY(x) ?? H - 120;
     this.go = scene.add
@@ -110,6 +112,12 @@ export class Player {
       return;
     }
 
+    if (this.launched) {
+      const dt = (this.scene.game?.loop?.delta ?? 16) / 1000;
+      updateKnockback(this, dt);
+      return;
+    }
+
     const wasGrounded = this.grounded;
     if (active) {
       const dir = (input.left ? -1 : 0) + (input.right ? 1 : 0);
@@ -140,7 +148,7 @@ export class Player {
     const players = this.scene.players ?? [];
     const minX = HALF_W + 2;
     const maxX = W - HALF_W - 2;
-    if (this.go.x < minX || this.go.x > maxX) {
+    if (!this.launched && (this.go.x < minX || this.go.x > maxX)) {
       this.go.x = Phaser.Math.Clamp(this.go.x, minX, maxX);
       this.body.updateFromGameObject();
     }
@@ -151,6 +159,7 @@ export class Player {
     if (insideWall || blockedAt(this, players)) {
       this.go.x = this.prevX;
       this.body.updateFromGameObject();
+      if (this.launched) this.body.setVelocityX(0);
     }
 
     const support = supportAt(this, players);
@@ -162,13 +171,18 @@ export class Player {
       // Pared demasiado alta: deshacer el avance horizontal.
       this.go.x = this.prevX;
       this.body.updateFromGameObject();
+      if (this.launched) this.body.setVelocityX(0);
       this.snapToGround(supportAt(this, players));
     } else {
       this.snapToGround(support);
     }
 
     this.prevX = this.go.x;
-    if (this.go.y - HALF_H > H) this.takeDamage(100, true);
+    const outX = this.go.x + HALF_W < 0 || this.go.x - HALF_W > W;
+    if (outX || this.go.y - HALF_H > H) {
+      if (this.launched) this.scene.sfx?.away();
+      this.takeDamage(100, true, this.launchedBy ?? null);
+    }
   }
 
   snapToGround(support = supportAt(this, this.scene.players ?? [])) {
@@ -198,6 +212,19 @@ export class Player {
     return damage;
   }
 
+  heal(amount, extra = 25, maxHealth = 125) {
+    if (!this.alive) return 0;
+    const before = this.health;
+    if (this.health < 100) this.health = Math.min(100, this.health + amount);
+    else this.health = Math.min(maxHealth, this.health + extra);
+    const gained = this.health - before;
+    if (gained > 0) {
+      this.drawSprite();
+      this.updateBar();
+    }
+    return gained;
+  }
+
   die() {
     if (this.deathCause === 'angel') {
       angelFx(this.scene, this.x, this.y, this.team.color);
@@ -209,17 +236,24 @@ export class Player {
 
   updateBar() {
     const g = this.bar;
-    const x = this.go.x - 12;
+    const baseCells = Math.ceil(6 * (Math.min(this.health, 100) / 100));
+    const over = Math.max(0, this.health - 100);
+    const extraCells = over > 0 ? Math.ceil((over / 25) * 2) : 0;
+    const width = 24 + extraCells * 4;
+    const x = this.go.x - width / 2;
     const y = this.go.y - HALF_H - 16;
-    const cells = Math.ceil(6 * (this.health / 100));
     const color = this.health > 60 ? 0x5fd35f : this.health > 30 ? 0xf0c020 : 0xe0483e;
 
     g.clear();
     g.fillStyle(0x000000, 0.6);
-    g.fillRect(x, y, 24, 8);
-    if (cells > 0) {
+    g.fillRect(x, y, width, 8);
+    if (baseCells > 0) {
       g.fillStyle(color, 1);
-      g.fillRect(x, y, cells * 4, 8);
+      g.fillRect(x, y, baseCells * 4, 8);
+    }
+    if (extraCells > 0) {
+      g.fillStyle(0xffd24a, 1);
+      g.fillRect(x + 24, y, extraCells * 4, 8);
     }
   }
 }

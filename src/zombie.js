@@ -2,6 +2,7 @@
 import { PLAYER } from './config.js';
 import { TOMB_HALF_H } from './corpse.js';
 import { redBurst } from './bloodFx.js';
+import { resetKnockback } from './knockback.js';
 
 export const REVIVE_CHANCE = 0.5;
 const HALF_H = PLAYER.height / 2;
@@ -18,6 +19,7 @@ export function reviveZombie(player) {
   player.grounded = false;
   player.danceTimer = 0;
   player.danceTime = 0;
+  resetKnockback(player);
   player.bounces = 0;
   player.hidden = false;
   player.idleFrame = 0;

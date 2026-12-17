@@ -107,6 +107,61 @@ writeWav(
   }),
 );
 
+// Cacareo 8-bit: dos sílabas de onda cuadrada con envolvente rápida.
+let cluckPhase = 0;
+writeWav(
+  'cluck.wav',
+  render(0.36, (t) => {
+    let frequency = 0;
+    let env = 0;
+    if (t < 0.12) {
+      const u = t / 0.12;
+      frequency = 560 + 280 * u;
+      env = 1 - u;
+    } else if (t > 0.18) {
+      const u = (t - 0.18) / 0.18;
+      frequency = 760 - 380 * u + Math.sin(TAU * 28 * t) * 35;
+      env = (1 - u) * (1 - u);
+    }
+    if (frequency > 0) cluckPhase += frequency / SR;
+    const square = Math.sin(TAU * cluckPhase) >= 0 ? 1 : -1;
+    return Math.round(square * env * 0.45 * 12) / 12;
+  }),
+);
+
+// Recarga 8-bit: doble clic seco de cerrojo con onda cuadrada.
+let reloadPhase = 0;
+writeWav(
+  'reload.wav',
+  render(0.24, (t) => {
+    let frequency = 0;
+    let env = 0;
+    if (t < 0.06) {
+      const u = t / 0.06;
+      frequency = 320 - 90 * u;
+      env = 1 - u;
+    } else if (t > 0.1 && t < 0.19) {
+      const u = (t - 0.1) / 0.09;
+      frequency = 480 + 220 * u;
+      env = (1 - u) * (1 - u);
+    }
+    if (frequency > 0) reloadPhase += frequency / SR;
+    const square = Math.sin(TAU * reloadPhase) >= 0 ? 1 : -1;
+    return Math.round(square * env * 0.42 * 12) / 12;
+  }),
+);
+
+// Golpecito de madera al caer y rebotar un powerup.
+writeWav(
+  'powerup.wav',
+  render(0.2, (t) => {
+    const frequency = 150 + 170 * decay(t, 12);
+    const tone = Math.sin(TAU * frequency * t) * decay(t, 16);
+    const knock = Math.sin(TAU * frequency * 1.5 * t) * decay(t, 26) * 0.25;
+    return clip((tone * 0.8 + knock) * 0.75);
+  }),
+);
+
 writeWav(
   'death.wav',
   render(0.55, (t) => {
