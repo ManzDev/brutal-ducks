@@ -236,7 +236,9 @@ export class Player {
 
   updateBar() {
     const g = this.bar;
-    const baseCells = Math.ceil(6 * (Math.min(this.health, 100) / 100));
+    const baseCells = this.health > 0
+      ? Math.max(1, Math.round(6 * (Math.min(this.health, 100) / 100)))
+      : 0;
     const over = Math.max(0, this.health - 100);
     const extraCells = over > 0 ? Math.ceil((over / 25) * 2) : 0;
     const width = 24 + extraCells * 4;

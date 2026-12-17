@@ -16,7 +16,8 @@ import { Sfx, loadSfx } from '../audio/sfx.js';
 import { drawSky } from '../world/sky.js';
 import { finishGame } from '../ui/gameOver.js';
 import { celebrateKill } from '../fx/dance.js';
-import { explodeZombie } from '../duck/zombie.js';
+import { explodeZombie, zombieDamage } from '../duck/zombie.js';
+import { suicide } from '../duck/suicide.js';
 import { Music } from '../audio/music.js';
 import { addWeaponAmmo, cycleWeapon, consumeWeapon, getWeapon } from '../weapons/weapons.js';
 
@@ -48,8 +49,9 @@ export class GameScene extends Phaser.Scene {
     this.players = this.teams.flatMap((team) => team.players);
     this.turns = new TurnManager(this.teams);
     this.aim = new Aim(this, this.terrain);
+    this.fullTrajectory = false;
     this.hud = new Hud(this, this.teams);
-    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I,Q');
+    this.keys = this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,W,S,SPACE,ENTER,M,R,K,H,I,Q,T');
 
     this.beginTurn();
   }
@@ -60,7 +62,15 @@ export class GameScene extends Phaser.Scene {
       finishGame(this);
       return;
     }
+    this.startTurn(player, false);
+  }
 
+  // El turno zombi es inmediato y no consume el orden normal de turnos.
+  startZombieTurn(player) {
+    this.startTurn(player, true);
+  }
+
+  startTurn(player, instantZombie) {
     this.active = player;
     this.state = 'aiming';
     const weapon = getWeapon(player.team.weaponId);
@@ -71,7 +81,7 @@ export class GameScene extends Phaser.Scene {
     this.syncWeaponHud();
     if (weapon.type === 'chicken') this.hud.setChicken(weapon.timeout);
     else this.hud.setAim(this.aim.angle, this.aim.power);
-    this.sfx.turn();
+    if (!instantZombie) this.sfx.turn();
   }
 
   syncWeaponHud() {
@@ -90,6 +100,9 @@ export class GameScene extends Phaser.Scene {
     }
     if (Phaser.Input.Keyboard.JustDown(this.keys.H)) {
       this.hud.controls.toggle();
+    }
+    if (Phaser.Input.Keyboard.JustDown(this.keys.T)) {
+      this.fullTrajectory = !this.fullTrajectory;
     }
 
     if (this.state === 'gameover') {
@@ -222,7 +235,7 @@ export class GameScene extends Phaser.Scene {
       jump: Phaser.Input.Keyboard.JustDown(keys.SPACE),
     };
 
-    if (Phaser.Input.Keyboard.JustDown(keys.K)) this.active.takeDamage(100);
+    if (Phaser.Input.Keyboard.JustDown(keys.K)) suicide(this.players, this.active);
     if (Phaser.Input.Keyboard.JustDown(keys.Q)) {
       const before = this.active.team.weaponId;
       cycleWeapon(this.active.team);
@@ -239,7 +252,7 @@ export class GameScene extends Phaser.Scene {
       this.aim.update(input, dt, weapon);
       this.hud.setAim(this.aim.angle, this.aim.power);
       const target = weapon.type === 'melee' ? findBatTarget(this.active, this.players) : null;
-      this.aim.draw(this.active, weapon, target);
+      this.aim.draw(this.active, weapon, target, this.fullTrajectory);
     }
     this.players.forEach((p) => {
       if (p !== this.active) p.update(false, {});
@@ -341,7 +354,7 @@ export class GameScene extends Phaser.Scene {
       y,
       this.attacker,
       weapon?.radius,
-      weapon?.maxDamage,
+      zombieDamage(this.attacker, weapon?.maxDamage),
     );
     if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
       this.sfx.dance();
@@ -372,7 +385,7 @@ export class GameScene extends Phaser.Scene {
       y,
       this.attacker,
       config.radius,
-      config.maxDamage,
+      zombieDamage(this.attacker, config.maxDamage),
     );
     if (!this.attacker?.zombie && !this.attacker?.danceTimer && celebrateKill(this.attacker, killed)) {
       this.sfx.dance();
@@ -391,6 +404,13 @@ export class GameScene extends Phaser.Scene {
 
     if (survivors.length <= 1) {
       finishGame(this, survivors[0]);
+      return;
+    }
+
+    // Si acaba de revivir algún zombi, dispara ya; después se reanuda el orden normal.
+    const zombie = this.players.find((p) => p.alive && p.zombie);
+    if (zombie) {
+      this.startZombieTurn(zombie);
       return;
     }
 

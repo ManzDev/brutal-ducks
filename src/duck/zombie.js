@@ -5,7 +5,14 @@ import { redBurst } from '../fx/bloodFx.js';
 import { resetKnockback } from './knockback.js';
 
 export const REVIVE_CHANCE = 0.5;
+export const ZOMBIE_DAMAGE_MULTIPLIER = 1.5;
 const HALF_H = PLAYER.height / 2;
+
+// Los zombis pegan más fuerte que un pato normal al disparar.
+export function zombieDamage(attacker, baseDamage) {
+  if (!attacker?.zombie || !Number.isFinite(baseDamage)) return baseDamage;
+  return Math.round(baseDamage * ZOMBIE_DAMAGE_MULTIPLIER);
+}
 
 export function reviveZombie(player) {
   if (player.alive || player.noRevive || player.hidden || !player.tomb) return false;

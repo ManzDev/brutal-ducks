@@ -30,7 +30,7 @@ export const PLAYER = {
 
 export const WEAPON = {
   radius: 58,
-  maxDamage: 45,
+  maxDamage: 35,
   speedMin: 150,
   speedMax: 1150,
   angleMin: -90,

@@ -2,7 +2,8 @@
 import { GRAVITY } from '../config.js';
 
 const SUBSTEP_MS = 1000 / 240;
-const RESTITUTION = 0.55;
+const RESTITUTION = 0.35;
+const BOUNCE_FRICTION = 0.55;
 const CELL = 4;
 const BODY = [
   '..S..',
@@ -81,7 +82,7 @@ export class Grenade {
     if (terrain.solidAt(nx, ny)) {
       if (Math.abs(this.vy) > 60) {
         this.vy = -this.vy * RESTITUTION;
-        this.vx *= 0.86;
+        this.vx *= BOUNCE_FRICTION;
       } else {
         this.vy = 0;
         this.vx *= 0.995;

@@ -47,7 +47,7 @@ export class Aim {
     };
   }
 
-  draw(player, weapon = null, target = null) {
+  draw(player, weapon = null, target = null, fullTrajectory = true) {
     const g = this.graphics;
     g.clear();
     if (!player) return;
@@ -64,6 +64,8 @@ export class Aim {
       let vx = v.x;
       let vy = v.y;
       const dt = 1 / 60;
+      const shortAlphas = [0.9, 0.7, 0.5, 0.3];
+      let shortDots = 0;
 
       for (let i = 0; i < 110; i++) {
         vy += gravity * dt;
@@ -71,8 +73,14 @@ export class Aim {
         y += vy * dt;
         if (x < 0 || x > W || y > H || this.terrain.solidAt(x, y)) break;
         if (i % 4 === 0) {
-          g.fillStyle(0xffffff, Math.max(0.08, 0.75 - i * 0.006));
-          g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4);
+          if (fullTrajectory) {
+            g.fillStyle(0xffffff, Math.max(0.08, 0.75 - i * 0.006));
+            g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4);
+          } else if (shortDots < shortAlphas.length) {
+            g.fillStyle(0xffffff, shortAlphas[shortDots]);
+            g.fillRect(Math.floor(x / 4) * 4, Math.floor(y / 4) * 4, 4, 4);
+            shortDots++;
+          }
         }
       }
     }

@@ -12,6 +12,7 @@ const LINES = [
   ['K', 'suicidarse'],
   ['I', 'pasar turno'],
   ['M', 'sonido'],
+  ['T', 'trayectoria'],
   ['H', 'ocultar menú'],
   ['R', 'reiniciar'],
 ];

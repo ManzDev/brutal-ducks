@@ -95,7 +95,8 @@ export class Hud {
   }
 
   setTurn(player) {
-    this.turnText.setText(`Turno de ${player.name}`);
+    const name = player.zombie ? `${player.name} Z` : player.name;
+    this.turnText.setText(`Turno de ${name}`);
     this.turnText.setColor(colorToHex(player.team.color));
   }
 

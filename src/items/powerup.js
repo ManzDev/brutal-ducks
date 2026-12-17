@@ -14,7 +14,7 @@ export const POWERUP = {
   gravity: GRAVITY,
   spawnY: -40,
   bombRadius: WEAPON.radius,
-  bombDamage: WEAPON.maxDamage,
+  bombDamage: 35,
   heal: 40,
   extra: 25,
   maxHealth: 125,

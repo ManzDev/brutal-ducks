@@ -1,6 +1,7 @@
 // Bate de béisbol: cuerpo a cuerpo, lanza al pato adyacente en la dirección apuntada.
 import { PLAYER } from '../config.js';
 import { beginKnockback } from '../duck/knockback.js';
+import { zombieDamage } from '../duck/zombie.js';
 import { getWeaponSprite } from './weaponSprites.js';
 
 const REACH = PLAYER.width + 12;
@@ -36,7 +37,7 @@ export function strikeWithBat(scene, attacker, angle, weapon, players) {
   const radians = (angle * Math.PI) / 180;
   const vx = Math.cos(radians) * weapon.speed * attacker.facing;
   const vy = -Math.sin(radians) * weapon.speed;
-  target.takeDamage(weapon.damage, false, attacker);
+  target.takeDamage(zombieDamage(attacker, weapon.damage), false, attacker);
   scene.sfx?.hit();
   if (target.alive) beginKnockback(target, vx, vy, attacker, weapon.fallDamage);
   return target;
