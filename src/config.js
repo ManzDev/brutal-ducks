@@ -42,17 +42,17 @@ export const WEAPON = {
   gravity: GRAVITY,
 };
 
+export const SPAWN_FRACTIONS = [0.08, 0.21, 0.34, 0.66, 0.79, 0.92];
+
 export const TEAM_DEFS = [
   {
     id: 'red',
     name: 'Equipo Rojo',
     color: COLORS.red,
-    spawns: [0.08, 0.21, 0.34],
   },
   {
     id: 'blue',
     name: 'Equipo Azul',
     color: COLORS.blue,
-    spawns: [0.66, 0.79, 0.92],
   },
 ];

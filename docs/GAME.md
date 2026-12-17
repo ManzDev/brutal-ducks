@@ -36,7 +36,7 @@ Resolución lógica: **1280x720**. Toda la estética es pixel art con celdas de 
 
 - Dos equipos: **Equipo Rojo** y **Equipo Azul**, con tres patos cada uno.
 - Nombres: en cada partida se eligen 6 al azar, sin repetir, de una bolsa de 50 científicos famosos con juegos de palabras de pato ("cuac", "pato", "pico"), tres para cada equipo.
-- Reparto horizontal: 8%, 21% y 34% del ancho para el rojo; 66%, 79% y 92% para el azul.
+- Reparto horizontal: seis posiciones base (8%, 21%, 34%, 66%, 79% y 92% del ancho) asignadas al azar entre los seis patos, con un pequeño margen aleatorio de ±17 px, para mezclar los equipos por el mapa.
 - Cada pato empieza con **100% de vida**.
 - Animación idle cuando el pato está quieto y apoyado: el cuerpo baja 4 px ocultando las patas y parpadea. Al aterrizar tras un salto o caída muestra ese mismo frame agachado durante 160 ms.
 - Barra de vida sobre el pato: 24x8 px con celdas de 4 px (6 celdas), colores verde > 60%, amarillo > 30%, rojo por debajo. Si un botiquín da vida extra por encima del 100%, se añaden hasta 2 celdas doradas de 4x8 px a la derecha de la barra.
